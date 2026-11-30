@@ -1,4 +1,4 @@
-# GCM – Game Content Manager for Batocera (4.1)
+# GCM – Game Content Manager for Batocera (4.2)
 
 GCM adds a **Game Content Manager** to Batocera's game menu (Advanced Game Options) and main menu. It finds,
 verifies, installs, enables and uninstalls **updates and DLC** for each game, from your internal
@@ -25,6 +25,17 @@ storage and external drives, without touching your original files.
   packages on internal and external drives are never deleted. Uninstalled items return to Detected.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
+
+## Changes in 4.2
+
+Release `GCM-v4.2`, for Batocera 44 stable.
+
+- **Faster start at boot:** GCM takes over about a second after the standard frontend appears (it was about
+  12 seconds). It switches once the standard frontend has been up for 0.5 seconds, checked every 0.1 seconds.
+- **Safe start for slower systems:** if that first takeover fails, the standard frontend comes back and GCM
+  tries again (up to two more times), this time waiting until the standard frontend has finished loading its
+  game lists, theme and splash screen. A frontend that never reports this is taken over after 3 minutes; if
+  every attempt fails, the standard frontend stays.
 
 ## Changes in 4.1
 
@@ -99,14 +110,14 @@ Release `GCM-v3.6-preview-3` (5.4 MB). Tested on the Batocera v44 beta of Nov 16
 
 ## Install
 
-Download `gcm-v4.1-batocera44-x86_64.zip` from this repository's
+Download `gcm-v4.2-batocera44-x86_64.zip` from this repository's
 [Releases](https://github.com/klova5/Game-Content-Manager-GCM-for-Batocera/releases), copy it to
 `/userdata/system` on the Batocera device, then from Batocera's terminal (or an SSH session on the device):
 
 ```bash
 cd /userdata/system
-unzip gcm-v4.1-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v4.1-batocera44-x86_64.zip .
-cd gcm-v4.1
+unzip gcm-v4.2-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v4.2-batocera44-x86_64.zip .
+cd gcm-v4.2
 bash install.sh --check     # only checks the device; writes nothing
 bash install.sh --start     # installs and switches to GCM (and at every boot)
 ```
