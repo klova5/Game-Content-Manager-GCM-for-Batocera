@@ -69,13 +69,19 @@ SUPERVISOR_LOG = Path("/userdata/system/logs/gcm-v36-permanent.log")
 
 
 def start_supervisor(attempt):
-    """Start the supervisor directly in its own session and return the process."""
+    """Start the supervisor directly in its own session and return the process.
+
+    4.2: attempt 1 takes over 0.5 s after the standard frontend is up. Attempts 2 and 3 are a safe
+    start for slower systems: the supervisor first waits until the standard frontend has finished loading.
+    """
+    safe = attempt > 1
     with open(SUPERVISOR_LOG, "ab") as output:
         child = subprocess.Popen(
-            [sys.executable, "-B", str(SUP), "supervise"],
+            [sys.executable, "-B", str(SUP), "supervise"] + (["--wait-ready"] if safe else []),
             cwd=WORKDIR, stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=output, start_new_session=True)
-    log(f"Supervisor started (attempt {attempt}, PID {child.pid})")
+    log(f"Supervisor started (attempt {attempt}, PID {child.pid}"
+        + (", safe start: waits for the standard frontend to finish loading)" if safe else ")"))
     return child
 
 
@@ -142,17 +148,28 @@ def main():
         # when it stops before GCM is up (boot-time starts used to end without a trace).
         for attempt in range(1, 4):
             child = start_supervisor(attempt)
-            for second in range(240):
+            # A safe start can wait up to 3 minutes for a stable frontend plus 3 for it to finish loading.
+            for second in range(240 if attempt == 1 else 420):
                 if CANCEL.exists():
                     subprocess.run([sys.executable, str(SUP), "stop"])
                     return 0
                 if already_running():
                     log("PASS: GCM v3.6 persistent frontend running")
                     return 0
-                phase = current().get("phase")
-                if phase in ("recovery_attention_required", "v34_restored"):
+                state = current()
+                phase = state.get("phase") if state.get("supervisor_pid") == child.pid else None
+                if phase == "recovery_attention_required":
                     log("Frontend startup failed or recovered: " + phase)
                     return 1
+                if phase == "v34_restored":
+                    # 4.2: the takeover failed and the standard frontend is back; retry with a safe start.
+                    log(f"GCM could not take over on attempt {attempt}; the standard frontend is back")
+                    try:
+                        child.wait(timeout=30)
+                    except subprocess.TimeoutExpired:
+                        log("Supervisor still running after restoring the standard frontend")
+                        return 1
+                    break
                 code = child.poll()
                 if code is not None:
                     reason = f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"

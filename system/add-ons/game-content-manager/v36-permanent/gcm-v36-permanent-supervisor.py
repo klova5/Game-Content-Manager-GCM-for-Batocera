@@ -19,6 +19,9 @@ RUNTIME = Path("/userdata/system/gcm-native-test/v36-step61-common-menu-test-32/
 LOG = Path("/userdata/system/logs/gcm-v36-permanent.log")
 
 STATE = Path("/run/gcm-v36-permanent.json")
+# 4.2: Batocera's frontend writes this once its game lists, theme and splash screen are done.
+READY = Path("/tmp/emulationstation.ready")
+LOADED_TIMEOUT = 180
 STOP = Path("/run/gcm-v36-permanent.stop")
 SHUTDOWN = Path("/run/gcm-v36-permanent-shutdown.marker")
 LOCK = Path("/run/gcm-v35-graphical-test.lock")
@@ -151,6 +154,54 @@ def save(phase, **details):
     temporary.write_text(json.dumps(data, indent=2) + "\n")
     os.replace(temporary, STATE)
     log(f"STATUS: {phase} {details}")
+
+
+def started_at(pid):
+    """Wall-clock time a process started, from /proc."""
+    stat = (Path("/proc") / str(pid) / "stat").read_text()
+    ticks = int(stat.rsplit(")", 1)[1].split()[19])
+    boot = next(int(line.split()[1]) for line in Path("/proc/stat").read_text().splitlines()
+                if line.startswith("btime "))
+    return boot + ticks / os.sysconf("SC_CLK_TCK")
+
+
+def frontend_loaded(pid):
+    """True once this frontend process (not an earlier one) has written the ready flag."""
+    try:
+        return READY.stat().st_mtime >= started_at(pid)
+    except (OSError, ValueError, IndexError, StopIteration):
+        return False
+
+
+def wait_until_loaded(pid):
+    """4.2 safe start (attempts 2 and 3): wait until the original frontend has finished loading.
+
+    Returns the frontend PID to take over, or None when startup was cancelled. If the frontend restarts
+    while loading, the new one is followed. If no ready flag appears within LOADED_TIMEOUT seconds (a
+    frontend that does not write one), the frontend has been up that long and is taken over anyway.
+    """
+    log("Safe start: waiting for the original frontend to finish loading")
+    started = time.monotonic()
+    while time.monotonic() - started < LOADED_TIMEOUT:
+        if STOP.exists() or SHUTDOWN.exists():
+            log("Startup cancelled before frontend switch")
+            return None
+        found = v34_pids()
+        if len(found) == 1 and len(wrapper_pids()) == 1 and FLAG.exists():
+            if found[0] != pid:
+                log(f"Original frontend restarted while loading (PID {pid} -> {found[0]})")
+                pid = found[0]
+            if frontend_loaded(pid):
+                time.sleep(1)
+                if v34_pids() == [pid] and FLAG.exists():
+                    log(f"Original frontend finished loading after {time.monotonic() - started:.1f} seconds")
+                    return pid
+        time.sleep(0.2)
+    log(f"No ready flag after {LOADED_TIMEOUT} seconds; taking over the running frontend")
+    found = v34_pids()
+    if len(found) != 1:
+        raise RuntimeError("Original Batocera frontend did not stabilize")
+    return found[0]
 
 
 def wait_for(test, seconds):
@@ -291,11 +342,12 @@ def restore(env, child):
     return False
 
 
-def supervise():
+def supervise(wait_ready=False):
     child = None
     env = None
     # 61TG: always leave a trace: who started us, and why we stop (signal, crash or normal end).
-    log(f"Supervisor {os.getpid()} starting (parent {os.getppid()})")
+    log(f"Supervisor {os.getpid()} starting (parent {os.getppid()})"
+        + (", safe start: waits for the original frontend to finish loading" if wait_ready else ""))
     try:
         trace = LOG.open("a")
         faulthandler.enable(file=trace, all_threads=True)
@@ -384,6 +436,12 @@ def supervise():
                 raise RuntimeError(
                     "Original Batocera frontend did not stabilize"
                 )
+
+            if wait_ready:
+                loaded = wait_until_loaded(old[0])
+                if loaded is None:
+                    return 0
+                old = [loaded]
 
             env = graphical_environment(old[0])
             STOP.unlink(missing_ok=True)
@@ -523,7 +581,7 @@ if __name__ == "__main__":
         start()
     elif action == "supervise":
         try:
-            code = supervise()
+            code = supervise(wait_ready="--wait-ready" in sys.argv[2:])
         except BaseException as exc:
             log(f"Supervisor stopped by {type(exc).__name__}: {exc}")
             raise
