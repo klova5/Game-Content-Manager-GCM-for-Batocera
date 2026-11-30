@@ -158,7 +158,7 @@ def wait_for(test, seconds):
     while time.monotonic() < deadline:
         if test():
             return True
-        time.sleep(0.5)
+        time.sleep(0.1)
     return test()
 
 
@@ -343,12 +343,13 @@ def supervise():
 
             # During boot the standard Batocera frontend may
             # start and restart before initialization is complete.
-            # Require a stable PID and wrapper for 3 seconds (4.2: was 12, which delayed GCM at every boot).
+            # Require a stable PID and wrapper for 0.5 seconds, checked every 0.1 s
+            # (4.2: was 12 seconds at 1 s polls, which delayed GCM at every boot).
             old = []
             stable_pid = None
-            stable_seconds = 0
+            stable_since = None
 
-            for waited in range(180):
+            for waited in range(1800):
                 found = v34_pids()
 
                 ready = (
@@ -358,28 +359,26 @@ def supervise():
                 )
 
                 if ready:
-                    if found[0] == stable_pid:
-                        stable_seconds += 1
-                    else:
+                    if found[0] != stable_pid:
                         stable_pid = found[0]
-                        stable_seconds = 1
+                        stable_since = time.monotonic()
 
-                    if stable_seconds >= 3:
+                    if time.monotonic() - stable_since >= 0.5:
                         old = found
-                        log("Original frontend stable for 3 seconds")
+                        log("Original frontend stable for 0.5 seconds")
                         break
                 else:
                     stable_pid = None
-                    stable_seconds = 0
+                    stable_since = None
 
                 if STOP.exists() or SHUTDOWN.exists():
                     log("Startup cancelled before frontend switch")
                     return 0
 
-                if waited % 30 == 0:
+                if waited % 300 == 0:
                     log("Waiting for stable original frontend")
 
-                time.sleep(1)
+                time.sleep(0.1)
 
             if not old:
                 raise RuntimeError(

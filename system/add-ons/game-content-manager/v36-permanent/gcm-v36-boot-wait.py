@@ -100,7 +100,8 @@ def main():
 
         log("Waiting for the standard Batocera frontend")
 
-        for second in range(300):
+        # 4.2: checked every 0.1 s (was 1 s) so GCM takes over as soon as the frontend is up.
+        for second in range(3000):
             if CANCEL.exists():
                 log("Startup cancelled")
                 return 0
@@ -127,7 +128,7 @@ def main():
                         fcntl.flock(graphical_lock, fcntl.LOCK_UN)
                         break
 
-            time.sleep(1)
+            time.sleep(0.1)
         else:
             log("Frontend not ready after 300 seconds; leaving v3.4 untouched")
             return 1
