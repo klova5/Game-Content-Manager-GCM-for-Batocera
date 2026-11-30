@@ -343,7 +343,7 @@ def supervise():
 
             # During boot the standard Batocera frontend may
             # start and restart before initialization is complete.
-            # Require a stable PID and wrapper for 12 seconds.
+            # Require a stable PID and wrapper for 3 seconds (4.2: was 12, which delayed GCM at every boot).
             old = []
             stable_pid = None
             stable_seconds = 0
@@ -364,9 +364,9 @@ def supervise():
                         stable_pid = found[0]
                         stable_seconds = 1
 
-                    if stable_seconds >= 12:
+                    if stable_seconds >= 3:
                         old = found
-                        log("Original frontend stable for 12 seconds")
+                        log("Original frontend stable for 3 seconds")
                         break
                 else:
                     stable_pid = None
