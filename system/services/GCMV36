@@ -1,38 +1,81 @@
 #!/bin/bash
 set -u
 
-ROOT=/userdata/system/add-ons/game-content-manager/v36-permanent
+# Tests point these at a scratch folder; on the device they are always the defaults.
+ADDON="${GCM_ADDON_DIR:-/userdata/system/add-ons/game-content-manager}"
+ROOT="$ADDON/v36-permanent"
 SUP="$ROOT/gcm-v36-permanent-supervisor.py"
 BOOT="$ROOT/gcm-v36-boot-wait.py"
-LOG=/userdata/system/logs/gcm-v36-boot.log
-PIDFILE=/run/gcm-v36-service-boot.pid
-CANCEL=/run/gcm-v36-service.cancel
+LOGDIR="${GCM_LOG_DIR:-/userdata/system/logs}"
+LOG="$LOGDIR/gcm-v36-boot.log"
+RUN_DIR="${GCM_RUN_DIR:-/run}"
+PIDFILE="$RUN_DIR/gcm-v36-service-boot.pid"
+CANCEL="$RUN_DIR/gcm-v36-service.cancel"
+STATE="$RUN_DIR/gcm-v36-permanent.json"
+STOPFILE="$RUN_DIR/gcm-v36-permanent.stop"
+MARKER="$RUN_DIR/gcm-v36-permanent-shutdown.marker"
+
+# 4.3: is the supervisor recorded in the state file alive? (its /proc entry exists and its
+# command line is this supervisor with "supervise"). Exit 0 = alive, 1 = not.
+supervisor_alive() {
+    python3 - "$SUP" "$STATE" <<'PYALIVE'
+import json, os, sys
+from pathlib import Path
+supervisor = os.fsencode(str(Path(sys.argv[1]).resolve()))
+try:
+    pid = int(json.loads(Path(sys.argv[2]).read_text()).get("supervisor_pid") or 0)
+    proc = Path(f"/proc/{pid}")
+    if pid > 1 and proc.is_dir():
+        args = (proc / "cmdline").read_bytes().split(bytes([0]))
+        if supervisor in args and b"supervise" in args:
+            sys.exit(0)
+except (OSError, ValueError, TypeError, AttributeError):
+    pass
+sys.exit(1)
+PYALIVE
+}
+
+# Is the startup worker recorded in the PID file alive?
+boot_worker_alive() {
+    [ -f "$PIDFILE" ] || return 1
+    local pid
+    pid="$(cat "$PIDFILE" 2>/dev/null)"
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null &&
+        tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | grep -Fxq "$BOOT"
+}
 
 case "${1:-}" in
     start)
-        if [ -f "$PIDFILE" ]; then
-            PID="$(cat "$PIDFILE" 2>/dev/null)"
-            if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
-                if tr '\0' '\n' < "/proc/$PID/cmdline" 2>/dev/null |
-                   grep -Fxq "$BOOT"; then
-                    echo "GCMV36 startup worker already running"
-                    exit 0
+        if boot_worker_alive; then
+            echo "GCMV36 startup worker already running"
+            exit 0
+        fi
+
+        # 4.3: a stop request, shutdown marker or state left behind by an earlier session makes a
+        # new supervisor cancel itself. Clear them, but only while no supervisor is alive.
+        if supervisor_alive; then
+            echo "Supervisor still running; leftover markers kept"
+        else
+            for f in "$MARKER" "$STOPFILE" "$STATE"; do
+                if [ -e "$f" ]; then
+                    rm -f "$f"
+                    echo "Cleared leftover $f"
                 fi
-            fi
+            done
         fi
 
         rm -f "$CANCEL"
-        mkdir -p /userdata/system/logs
+        mkdir -p "$LOGDIR"
 
         nohup python3 -u "$BOOT" >>"$LOG" 2>&1 </dev/null &
         echo "$!" > "$PIDFILE"
 
         # 61TN: refresh GCM's emulator registry (new emulators and add-on consoles) in the background
-        SCAN=/userdata/system/add-ons/game-content-manager/gcm-emulator-scan.py
-        INSPECT=/userdata/system/add-ons/game-content-manager/gcm-content-inspect.py
+        SCAN="$ADDON/gcm-emulator-scan.py"
+        INSPECT="$ADDON/gcm-content-inspect.py"
         if [ -f "$SCAN" ]; then
             # 61TQ: then the content inspector (updates and DLC on every drive, files GCM cannot identify)
-            nohup sh -c 'nice -n 19 python3 -B "$1" >/userdata/system/logs/gcm-emulator-scan.out 2>&1; [ -f "$2" ] && nice -n 19 python3 -B "$2" >/userdata/system/logs/gcm-content-inspect.out 2>&1' gcm-scan "$SCAN" "$INSPECT" </dev/null >/dev/null 2>&1 &
+            nohup sh -c 'nice -n 19 python3 -B "$1" >"$3"/gcm-emulator-scan.out 2>&1; [ -f "$2" ] && nice -n 19 python3 -B "$2" >"$3"/gcm-content-inspect.out 2>&1' gcm-scan "$SCAN" "$INSPECT" "$LOGDIR" </dev/null >/dev/null 2>&1 &
         fi
 
         echo "GCMV36 startup worker launched"
@@ -40,9 +83,9 @@ case "${1:-}" in
 
     stop)
         touch "$CANCEL"
-        touch "/run/gcm-v36-permanent-shutdown.marker"
+        touch "$MARKER"
 
-        python3 - "$SUP" <<'PYSTOP'
+        python3 - "$SUP" "$STATE" <<'PYSTOP'
 import json
 import os
 import signal
@@ -50,23 +93,39 @@ import sys
 from pathlib import Path
 
 supervisor = os.fsencode(str(Path(sys.argv[1]).resolve()))
-state = Path("/run/gcm-v36-permanent.json")
+state = Path(sys.argv[2])
 
 try:
     data = json.loads(state.read_text())
     pid = int(data.get("supervisor_pid") or 0)
 
-    if pid > 1:
+    if pid > 1 and not Path(f"/proc/{pid}").is_dir():
+        pass  # 4.3: the recorded supervisor has already ended; reported below
+    elif pid > 1:
         args = Path(f"/proc/{pid}/cmdline").read_bytes().split(bytes([0]))
 
         if supervisor in args and b"supervise" in args:
             os.kill(pid, signal.SIGTERM)
             print("Shutdown-safe supervisor stop requested")
+            sys.exit(3)  # signalled: the supervisor reads the shutdown marker as it ends
         else:
             print("Supervisor PID mismatch; not sending signal")
+except FileNotFoundError:
+    pass  # no state file: no supervisor was started
 except (OSError, ValueError, TypeError) as exc:
     print("Supervisor unavailable:", exc)
 PYSTOP
+        SIGNALLED=$?
+
+        # 4.3: with no supervisor and no startup worker alive, nothing will consume the shutdown
+        # marker, and a later start would cancel itself on it: take it away again. The cancel file
+        # stays. While a startup worker is alive (e.g. a real system shutdown during boot) the
+        # marker stays, so a supervisor it launches cannot take over. It also stays when a supervisor
+        # was just signalled: it reads the marker as it ends, to stop without restarting v3.4.
+        if [ "$SIGNALLED" -ne 3 ] && ! supervisor_alive && ! boot_worker_alive; then
+            rm -f "$MARKER"
+            echo "Supervisor not running; nothing to stop"
+        fi
         ;;
 
     status)
@@ -80,7 +139,7 @@ PYSTOP
 
     restore)
         touch "$CANCEL"
-        rm -f "/run/gcm-v36-permanent-shutdown.marker"
+        rm -f "$MARKER"
         python3 "$SUP" stop
         echo "Manual v3.4 restoration requested"
         ;;
