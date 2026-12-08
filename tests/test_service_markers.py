@@ -94,5 +94,27 @@ code, out = service(env, 'stop')
 sup.wait(timeout=10)
 check('stop signals a live supervisor and keeps the marker for it', 'stop requested' in out and marker.exists() and sup.returncode != 0)
 
+# 6. switched off in GCM's own Services menu (GCM is an ancestor): hand over to the standard frontend
+t, run, addon, env = setup()
+marker, cancel, calls = run / 'gcm-v36-permanent-shutdown.marker', run / 'gcm-v36-service.cancel', t / 'calls'
+(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py').write_text(
+    'import sys; open(%r, "a").write(" ".join(sys.argv[1:]) + "\\n")\n' % str(calls))
+gcm = str(addon / 'v36-permanent' / 'emulationstation-gcm-v36')
+r = subprocess.run(['bash', '-c', 'exec -a "$1" bash -c "bash \\"\\$0\\" stop; :" "$2"', 'x', gcm, str(SERVICE)],
+                   env=env, capture_output=True, text=True, timeout=30)
+out = r.stdout + r.stderr
+check('stop from GCM\'s menu asks the supervisor to restore the standard frontend',
+      calls.exists() and calls.read_text().split() == ['stop'] and "Switched off in GCM's menu" in out)
+check('stop from GCM\'s menu leaves no shutdown marker and keeps the cancel file', not marker.exists() and cancel.exists())
+
+# 6b. the same stop from anywhere else (e.g. the standard frontend's menu) is a normal stop
+t, run, addon, env = setup()
+calls = t / 'calls'
+(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py').write_text(
+    'import sys; open(%r, "a").write(" ".join(sys.argv[1:]) + "\\n")\n' % str(calls))
+r = subprocess.run(['bash', '-c', 'exec -a /usr/bin/emulationstation bash -c "bash \\"\\$0\\" stop; :" "$1"', 'x', str(SERVICE)],
+                   env=env, capture_output=True, text=True, timeout=30)
+check('stop from the standard frontend is a normal stop', not calls.exists() and 'nothing to stop' in r.stdout)
+
 if fails: raise SystemExit('FAILED: ' + ', '.join(fails))
 print('ALL SERVICE MARKER FIXTURES PASS')

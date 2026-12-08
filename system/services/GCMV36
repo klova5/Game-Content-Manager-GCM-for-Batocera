@@ -35,6 +35,21 @@ sys.exit(1)
 PYALIVE
 }
 
+# 4.3: was this run from GCM's own menu (System Settings > Services)? Then GCM is an ancestor.
+called_from_gcm() {
+    local pid="$PPID" stat
+    while [ -n "$pid" ] && [ "$pid" -gt 1 ] 2>/dev/null; do
+        if tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | grep -Fxq "$ROOT/emulationstation-gcm-v36"; then
+            return 0
+        fi
+        stat="$(cat "/proc/$pid/stat" 2>/dev/null)" || return 1
+        stat="${stat##*) }"            # skip "pid (name) "; the name may hold spaces
+        set -- $stat
+        pid="$2"                       # field after the state letter: parent PID
+    done
+    return 1
+}
+
 # Is the startup worker recorded in the PID file alive?
 boot_worker_alive() {
     [ -f "$PIDFILE" ] || return 1
@@ -82,6 +97,16 @@ case "${1:-}" in
         ;;
 
     stop)
+        # 4.3: switched off in GCM's own Services menu: not a system shutdown, so hand over to the
+        # standard frontend (as "restore" does) instead of leaving the screen empty.
+        if called_from_gcm; then
+            touch "$CANCEL"
+            rm -f "$MARKER"
+            python3 "$SUP" stop
+            echo "Switched off in GCM's menu; the standard frontend takes over"
+            exit 0
+        fi
+
         touch "$CANCEL"
         touch "$MARKER"
 

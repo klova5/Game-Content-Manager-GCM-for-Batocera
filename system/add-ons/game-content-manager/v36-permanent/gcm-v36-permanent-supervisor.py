@@ -26,6 +26,16 @@ STOP = Path("/run/gcm-v36-permanent.stop")
 SHUTDOWN = Path("/run/gcm-v36-permanent-shutdown.marker")
 LOCK = Path("/run/gcm-v35-graphical-test.lock")
 FLAG = Path("/var/run/emulationstation-standalone")
+# Written by the frontend as it quits (Batocera's EmulationStation, Platform.cpp processQuitMode).
+SHUTDOWN_PLEASE = Path("/tmp/shutdown.please")
+REBOOT_PLEASE = Path("/tmp/reboot.please")
+RESTART_PLEASE = Path("/tmp/restart.please")
+SUSPEND_PLEASE = Path("/tmp/suspend.please")
+# 4.3: GCM is started again after it exits, as Batocera's own wrapper does for its frontend,
+# unless it keeps exiting this soon after starting (then the standard frontend takes over).
+QUICK_EXIT = 30
+QUICK_LIMIT = 3
+RELAUNCH_PAUSE = 1
 
 # No time limit for permanent deployment
 
@@ -288,6 +298,82 @@ def terminate_test_session(child):
             pass
 
 
+def launch_frontend(env):
+    with LOG.open("ab") as output:
+        return subprocess.Popen(
+            [
+                "dbus-run-session", "--",
+                str(BIN),
+                "--no-startup-game",
+                "--exit-on-reboot-required",
+                "--windowed",
+            ],
+            cwd="/userdata",
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+
+
+def keep_frontend_running(env, child):
+    """4.3: watch GCM and start it again whenever it exits (a crash, a kill, RESTART
+    EMULATIONSTATION, or a setting that needs a restart), like Batocera's own wrapper does.
+
+    Returns the last frontend process when GCM should stop: a stop request, a system shutdown,
+    reboot or suspend, or QUICK_LIMIT exits in a row within QUICK_EXIT seconds of starting.
+    """
+    started = time.monotonic()
+    quick = 0
+    restarts = 0
+    while True:
+        if STOP.exists():
+            log("Manual test stop requested")
+            return child
+
+        code = child.poll()
+        if code is None:
+            time.sleep(0.5)
+            continue
+
+        log(f"v3.6 exited with code {code}")
+        if STOP.exists() or SHUTDOWN.exists():
+            return child
+        if SHUTDOWN_PLEASE.exists() or REBOOT_PLEASE.exists():
+            log("System shutdown or reboot requested; GCM is not started again")
+            return child
+        if SUSPEND_PLEASE.exists():
+            log("Suspend requested; the standard frontend takes over")
+            return child
+
+        quick = quick + 1 if time.monotonic() - started < QUICK_EXIT else 0
+        if quick >= QUICK_LIMIT:
+            log(f"GCM exited {quick} times within {QUICK_EXIT} seconds of starting; "
+                "the standard frontend takes over")
+            return child
+
+        if RESTART_PLEASE.exists():
+            # Consumed here: left behind, it would stop the next supervisor from starting.
+            RESTART_PLEASE.unlink(missing_ok=True)
+            log("Restart requested from the menu")
+
+        terminate_test_session(child)  # anything of the old session still around
+        time.sleep(RELAUNCH_PAUSE)
+        if STOP.exists() or SHUTDOWN.exists():
+            log("Stop requested; GCM is not started again")
+            return child
+
+        restarts += 1
+        log(f"Starting GCM v3.6 again (restart {restarts})")
+        child = launch_frontend(env)
+        started = time.monotonic()
+        save("v36_persistent_running",
+             deployment="persistent",
+             session_pid=child.pid,
+             restarts=restarts)
+
+
 def restore(env, child):
     if SHUTDOWN.exists():
         save("system_shutdown")
@@ -384,14 +470,12 @@ def supervise(wait_ready=False):
             if not RUNTIME.is_dir():
                 raise RuntimeError("GCM v3.6 runtime folder missing")
 
-            for path in (
-                "/tmp/shutdown.please",
-                "/tmp/reboot.please",
-                "/tmp/restart.please",
-                "/tmp/suspend.please",
-            ):
-                if Path(path).exists():
-                    raise RuntimeError("Pending system action: " + path)
+            # 4.3: /tmp/restart.please is not checked: nothing removes it after a restart of the
+            # standard frontend, so it would block GCM until the next boot. A restart in progress
+            # is covered by the stable-frontend wait below.
+            for path in (SHUTDOWN_PLEASE, REBOOT_PLEASE, SUSPEND_PLEASE):
+                if path.exists():
+                    raise RuntimeError("Pending system action: " + str(path))
 
             # During boot the standard Batocera frontend may
             # start and restart before initialization is complete.
@@ -469,22 +553,7 @@ def supervise(wait_ready=False):
             env["GCM_V36_RUNTIME_DIR"] = str(RUNTIME)
             env["PYTHONDONTWRITEBYTECODE"] = "1"
 
-            with LOG.open("ab") as output:
-                child = subprocess.Popen(
-                    [
-                        "dbus-run-session", "--",
-                        str(BIN),
-                        "--no-startup-game",
-                        "--exit-on-reboot-required",
-                        "--windowed",
-                    ],
-                    cwd="/userdata",
-                    env=env,
-                    stdin=subprocess.DEVNULL,
-                    stdout=output,
-                    stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
+            child = launch_frontend(env)
 
             if child.poll() is not None:
                 raise RuntimeError("v3.6 exited during startup")
@@ -494,16 +563,7 @@ def supervise(wait_ready=False):
                  session_pid=child.pid)
 
 
-            while True:
-                if STOP.exists():
-                    log("Manual test stop requested")
-                    break
-
-                if child.poll() is not None:
-                    log(f"v3.6 exited with code {child.returncode}")
-                    break
-
-                time.sleep(1)
+            child = keep_frontend_running(env, child)
 
 
         except Exception as exc:
