@@ -9,7 +9,8 @@ python3 -B tests/test_supervisor_wayland.py "$PERM/gcm-v36-permanent-supervisor.
 python3 -B tests/test_boot_worker.py "$PERM/gcm-v36-boot-wait.py"
 python3 -B tests/test_supervisor_safe_start.py "$PERM/gcm-v36-permanent-supervisor.py"
 python3 -B tests/test_supervisor_relaunch.py "$PERM/gcm-v36-permanent-supervisor.py"
-python3 -B tests/test_service_markers.py "$SYS/services/GCMV36"
+python3 -B tests/test_service_markers.py "$SYS/services/GCM"
+python3 -B tests/test_installer_services.py installer/gcm_install.py
 python3 -B tests/test_citron_update_resolution.py "$SYS/gcm-native-test/step60-shared-switch/citron-update-resolution.py"
 python3 -B tests/test_ps4_summary.py "$SYS/gcm-native-test/step61-common-content/gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py"
 ADDON=$SYS/add-ons/game-content-manager

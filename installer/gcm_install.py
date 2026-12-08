@@ -18,7 +18,9 @@ HERE = Path(__file__).resolve().parent
 SYSTEM = TARGET / 'userdata/system'
 V36 = SYSTEM / 'add-ons/game-content-manager/v36-permanent'
 RECORD = SYSTEM / 'add-ons/game-content-manager/release-install.json'
-SERVICE = SYSTEM / 'services/GCMV36'
+SERVICE = SYSTEM / 'services/GCM'
+# 4.3: earlier names of the GCM service (Batocera's Services menu shows the file name).
+LEGACY_SERVICES = ('GCMV36', 'GCMV35')
 STANDARD = TARGET / 'usr/bin/emulationstation'
 # These two carry device-specific checksums after installing, so they always differ from the package.
 ADAPTED = {'add-ons/game-content-manager/v36-permanent/gcm-v36-permanent-supervisor.py',
@@ -95,6 +97,34 @@ def patch(path, pattern, value):
     path.write_text(new)
 
 
+def services_tool(*args):
+    """batocera-services / batocera-settings-get; skipped in a scratch-folder test unless a stand-in is given."""
+    tools = {'batocera-services': os.environ.get('GCM_SERVICES_TOOL'), 'batocera-settings-get': os.environ.get('GCM_SETTINGS_GET')}
+    tool = tools[args[0]] or (None if 'GCM_TARGET_ROOT' in os.environ else args[0])
+    if not tool:
+        return ''
+    try:
+        return subprocess.run([tool, *args[1:]], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
+def migrate_services():
+    """4.3: the service is called GCM. Move "start at boot" over from GCMV36 and remove the old
+    service files (GCMV35 is from early development), so the Services menu only shows GCM."""
+    enabled = services_tool('batocera-settings-get', 'system.services').split()
+    for name in LEGACY_SERVICES:
+        if name in enabled:
+            services_tool('batocera-services', 'disable', name)
+        old = SYSTEM / 'services' / name
+        if old.is_file() and not old.is_symlink() and b'gcm-v3' in old.read_bytes():
+            old.unlink()
+            say('Removed the old %s service (GCM\'s service is now called GCM)' % name)
+    if 'GCMV36' in enabled:
+        services_tool('batocera-services', 'enable', 'GCM')
+        say('Start at boot moved from GCMV36 to GCM')
+
+
 def install():
     manifest, conflicts = checks()
     if '--check' in sys.argv:
@@ -131,11 +161,12 @@ def install():
     (V36 / 'deployment.json').write_text(json.dumps({
         'version': '4.2', 'build': manifest['build'], 'binary': '/userdata/system/add-ons/game-content-manager/v36-permanent/emulationstation-gcm-v36',
         'binary_sha256': front_sha, 'supervisor_sha256': sha(supervisor), 'runtime': manifest['runtime'],
-        'timeout_enabled': False, 'fallback': 'Original Batocera EmulationStation', 'startup_service': 'GCMV36',
+        'timeout_enabled': False, 'fallback': 'Original Batocera EmulationStation', 'startup_service': 'GCM',
         'installed': time.strftime('%Y-%m-%d %H:%M:%S'), 'standard_frontend_sha256': std_sha}, indent=2) + '\n')
     if not SERVICE.is_file():
-        stop('the package did not contain the GCMV36 service')
+        stop('the package did not contain the GCM service')
     os.chmod(SERVICE, 0o755)
+    migrate_services()
     for d in ('game-content/citron-registered', 'gcm-native-test/step61-common-content/state', 'logs'):
         (SYSTEM / d).mkdir(parents=True, exist_ok=True)
     RECORD.write_text(json.dumps({'build': manifest['build'], 'files': written + ['add-ons/game-content-manager/v36-permanent/emulationstation-gcm-v36',
@@ -158,13 +189,14 @@ def uninstall():
     if switch.exists() and 'GCM_TARGET_ROOT' not in os.environ:
         say('Returning to the standard frontend...')
         subprocess.run([sys.executable, '-B', str(switch), 'v34'])
-        subprocess.run(['batocera-services', 'disable', 'GCMV36'], capture_output=True)
+        for name in ('GCM',) + LEGACY_SERVICES:
+            subprocess.run(['batocera-services', 'disable', name], capture_output=True)
     removed = 0
     for rel in record['files']:
         p = SYSTEM / rel
         if p.is_file() and not p.is_symlink():
             p.unlink(); removed += 1
-    for p in (SERVICE, RECORD):
+    for p in (SERVICE, RECORD, *(SYSTEM / 'services' / n for n in LEGACY_SERVICES)):
         if p.exists():
             p.unlink()
     for root in (SYSTEM / 'gcm-native-test', SYSTEM / 'add-ons/game-content-manager'):

@@ -26,6 +26,17 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
+## Changes since 4.2 (next release)
+
+- **GCM starts again by itself** when its frontend closes (a crash, a kill, or a setting that restarts the
+  frontend), as Batocera does for its own frontend. A shutdown, reboot, suspend or service stop still ends it,
+  and if GCM closes 3 times in a row within 30 seconds of starting, the standard frontend takes over.
+- **Restart GCM from the menu, no SSH needed:** System Settings → Services → **GCM** off brings up the
+  standard frontend (also from GCM's own menu); switching it on again brings GCM back.
+- The service is now called **GCM** in the Services menu (it was `GCMV36`); installing moves "start at boot"
+  over, and the old `GCMV36` and `GCMV35` entries are removed.
+- A leftover shutdown marker or `/tmp/restart.please` no longer stops GCM from starting again until a reboot.
+
 ## Changes in 4.2
 
 Release `GCM-v4.2`, for Batocera 44 stable.
@@ -134,6 +145,9 @@ python3 /userdata/system/add-ons/game-content-manager/v36-permanent/gcm-frontend
 python3 /userdata/system/add-ons/game-content-manager/v36-permanent/gcm-frontend-switch.py v34   # standard
 python3 /userdata/system/add-ons/game-content-manager/v36-permanent/gcm-frontend-switch.py status
 ```
+
+Without a terminal: **System Settings → Services → GCM** switches GCM off (the standard frontend comes back)
+and on again (GCM takes over), in GCM's menu and in the standard one.
 
 ## Uninstall
 

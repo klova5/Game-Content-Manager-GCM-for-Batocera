@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Choose the frontend: GCM v3.6 (permanent), GCM v3.5 (permanent) or the standard v3.4 frontend.
+"""Choose the frontend: GCM or the standard (v3.4) frontend.
 
   python3 gcm-frontend-switch.py status
-  python3 gcm-frontend-switch.py v36   use GCM v3.6 now and at every boot
-  python3 gcm-frontend-switch.py v35   use GCM v3.5 now and at every boot
+  python3 gcm-frontend-switch.py v36   use GCM now and at every boot (the GCM service)
   python3 gcm-frontend-switch.py v34   use the standard frontend now and at every boot
 Every switch first returns to the standard frontend through the supervisors' own restore
 action (never the shutdown-only 'stop'), waits until it is running, then starts the chosen one.
@@ -12,8 +11,10 @@ import json, subprocess, sys, time
 from pathlib import Path
 
 SERVICES = Path('/userdata/system/services')
-NAMES = {'v35': 'GCMV35', 'v36': 'GCMV36'}
-STATES = {'v35': Path('/run/gcm-v35-permanent.json'), 'v36': Path('/run/gcm-v36-permanent.json')}
+NAMES = {'v36': 'GCM'}
+# 4.3: earlier names of the service; never started at boot any more.
+LEGACY = ('GCMV36', 'GCMV35')
+STATES = {'v36': Path('/run/gcm-v36-permanent.json')}
 FLAG = Path('/var/run/emulationstation-standalone')
 RUN = Path('/run')
 
@@ -61,7 +62,7 @@ def enabled():
     code, out = run('batocera-services', 'list')
     found = {}
     for line in out.splitlines():
-        for name in NAMES.values():
+        for name in list(NAMES.values()) + list(LEGACY):
             if line.strip().startswith(name + ';') or line.split()[:1] == [name]:
                 found[name] = 'on' in line.lower() or '*' in line
     return found, out
@@ -102,6 +103,8 @@ def set_boot(choice):
             continue
         code, out = run('batocera-services', 'enable' if name == choice else 'disable', service)
         print('Boot: %s %s%s' % (service, 'enabled' if name == choice else 'disabled', '' if code == 0 else ' (FAILED: %s)' % out[:200]))
+    for service in LEGACY:
+        run('batocera-services', 'disable', service)
 
 
 def clear_stale(choice):
@@ -139,7 +142,7 @@ def main():
     action = sys.argv[1] if len(sys.argv) > 1 else 'status'
     if action == 'status':
         status(); return 0
-    if action not in ('v34', 'v35', 'v36'):
+    if action not in ('v34', 'v36'):
         print(__doc__); return 2
     for path in ('/tmp/shutdown.please', '/tmp/reboot.please'):
         if Path(path).exists():

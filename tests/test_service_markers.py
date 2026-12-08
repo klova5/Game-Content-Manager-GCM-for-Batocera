@@ -1,4 +1,4 @@
-"""4.3 fixtures: the GCMV36 service clears a leftover shutdown marker so GCM can start again."""
+"""4.3 fixtures: the GCM service clears a leftover shutdown marker so GCM can start again."""
 import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 SERVICE = Path(sys.argv[1]).resolve(); fails = []

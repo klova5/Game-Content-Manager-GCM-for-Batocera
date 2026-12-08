@@ -1,4 +1,6 @@
 #!/bin/bash
+# GCM (Game Content Manager): starts GCM's frontend after the standard one at boot.
+# Batocera's Services menu lists it as GCM (4.3; it was GCMV36 before).
 set -u
 
 # Tests point these at a scratch folder; on the device they are always the defaults.
@@ -62,7 +64,7 @@ boot_worker_alive() {
 case "${1:-}" in
     start)
         if boot_worker_alive; then
-            echo "GCMV36 startup worker already running"
+            echo "GCM startup worker already running"
             exit 0
         fi
 
@@ -93,7 +95,7 @@ case "${1:-}" in
             nohup sh -c 'nice -n 19 python3 -B "$1" >"$3"/gcm-emulator-scan.out 2>&1; [ -f "$2" ] && nice -n 19 python3 -B "$2" >"$3"/gcm-content-inspect.out 2>&1' gcm-scan "$SCAN" "$INSPECT" "$LOGDIR" </dev/null >/dev/null 2>&1 &
         fi
 
-        echo "GCMV36 startup worker launched"
+        echo "GCM startup worker launched"
         ;;
 
     stop)
@@ -154,7 +156,7 @@ PYSTOP
         ;;
 
     status)
-        echo "===== GCMV36 PERMANENT FRONTEND ====="
+        echo "===== GCM PERMANENT FRONTEND ====="
         python3 "$SUP" status
         echo "===== STARTUP LOG ====="
         if [ -f "$LOG" ]; then
