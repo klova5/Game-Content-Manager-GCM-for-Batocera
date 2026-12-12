@@ -32,6 +32,7 @@ STATUS = {
     "compatible-own-storage": "NEEDS WORK: OWN STORAGE",
     "new-console": "NEEDS WORK: NEW CONSOLE",
     "excluded": "SKIPPED",
+    "no-function": "NO DLC/UPDATE FUNCTION",
     "default": "NOT SUPPORTED",
 }
 NEEDS_WORK = ("compatible-own-storage", "new-console")
@@ -174,6 +175,7 @@ def details(system, emulator):
         "compatible-own-storage": "A GCM BACKEND POINTED AT ITS OWN FOLDERS",
         "new-console": "A GCM BACKEND FOR THIS CONSOLE AND ITS MENU ENTRIES",
         "excluded": "NOTHING: GCM LEAVES IT ALONE ON PURPOSE",
+        "no-function": "AN EMULATOR THAT CAN LOAD UPDATES AND DLC; GCM HAS NOTHING TO MANAGE FOR THIS ONE",
         "default": "GCM DOES NOT KNOW HOW IT STORES UPDATES AND DLC",
     }.get(status, "")
     out("ROW", "", need)

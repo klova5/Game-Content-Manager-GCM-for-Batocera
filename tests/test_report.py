@@ -13,6 +13,7 @@ with tempfile.TemporaryDirectory() as t:
         {"system": "switch", "emulator": "eden-emu", "status": "compatible", "backend": "citron", "family": "yuzu", "evidence": ["same storage"]},
         {"system": "n64", "emulator": "newemu", "status": "new-console", "backend": None, "family": "yuzu", "evidence": ["GCM does not manage the n64 console yet"]},
         {"system": "amiga", "emulator": "fsuae", "status": "new-console", "backend": None, "family": None, "evidence": ["no known family"]},
+        {"system": "ps5", "emulator": "(launch command)", "status": "no-function", "evidence": ["Kyty cannot load updates or DLC"]},
         {"system": "xbox", "emulator": "xemu", "status": "excluded", "evidence": []}]}))
     src = t / "userdata/roms/switch"; src.mkdir(parents=True); f = src / "Mystery [UPD].bin"; f.write_bytes(os.urandom(100000))
     w = t / "userdata/roms/wii"; w.mkdir(parents=True); f2 = w / "odd (DLC).wad"; f2.write_bytes(os.urandom(90000))
@@ -23,6 +24,10 @@ with tempfile.TemporaryDirectory() as t:
         {"file": "/userdata/roms/switch/y.nsp", "size": 1, "console": "switch", "kind": "dlc", "evidence": []}]}))
     out = run()
     check("a new console is listed first under NEEDS WORK", out.index("NEEDS WORK BEFORE") < out.index("N64 · NEWEMU") < out.index("EMULATORS (SCANNED"), out)
+    check("an emulator without update/DLC loading says so", "PS5 · (LAUNCH COMMAND)\tNO DLC/UPDATE FUNCTION" in out, out)
+    check("it is not listed as needing work", out.index("EMULATORS (SCANNED") < out.index("PS5 · (LAUNCH COMMAND)"), out)
+    d5 = run("details", "--system", "ps5", "--emulator", "(launch command)")
+    check("its details give the reason", "STATUS\tNO DLC/UPDATE FUNCTION" in d5 and "KYTY CANNOT LOAD UPDATES OR DLC" in d5, d5)
     check("Eden shows as handled by Citron", "SWITCH · EDEN-EMU\tSUPPORTED VIA CITRON" in out, out)
     check("excluded emulators are not listed", "XEMU" not in out)
     check("a console without updates or DLC (no update/DLC family) is not listed", "AMIGA" not in out, out)

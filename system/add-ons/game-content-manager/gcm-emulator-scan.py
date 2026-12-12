@@ -9,6 +9,7 @@ manage its updates and DLC.
                it stores updates and DLC like a supported family but in its own folders; GCM's backend
                would change the other emulator's files, so it is not enabled
   excluded     an emulator GCM deliberately leaves alone
+  no-function  the emulator itself cannot load updates or DLC (e.g. Kyty), so there is nothing to manage
   default      no family matched: GCM leaves it alone (unsupported)
 
 Writes only GCM's emulator registry and a report; games, emulators and their settings are never changed.
@@ -42,6 +43,9 @@ BUILTIN = {
     "lichii": "lichii", "lichii-366": "lichii",
 }
 EXCLUDED = (("nextendo", "GCM's menu skips this emulator"), ("xemu", "GCM's menu skips this emulator"))
+# Emulators that cannot load updates or DLC at all, matched in their name, cores or launch command.
+NO_FUNCTION = (("kyty", "Kyty cannot load updates or DLC: it tells every game that no DLC is installed and "
+                        "mounts only the game's own folder"),)
 # Where each backend reads and writes: a new emulator is only enabled if its files are these files.
 BACKEND_PATHS = {
     "yuzu": ["system/configs/yuzu/qt-config.ini"],
@@ -228,7 +232,7 @@ def shares_backend(family, proof):
     return False
 
 
-def classify(system, emulator, cores, overrides, extra_dirs=(), managed=True):
+def classify(system, emulator, cores, overrides, extra_dirs=(), managed=True, command=""):
     names = sorted({emulator.lower(), *(c.lower() for c in cores)} - {"libretro", ""})
     result = {"system": system, "emulator": emulator, "cores": cores, "status": "default",
               "family": None, "backend": None, "route_as": None, "evidence": [], "config": None}
@@ -239,6 +243,11 @@ def classify(system, emulator, cores, overrides, extra_dirs=(), managed=True):
     for prefix, why in EXCLUDED:
         if emulator.lower().startswith(prefix):
             result.update(status="excluded")
+            result["evidence"].append(why)
+            return result
+    for word, why in NO_FUNCTION:
+        if any(word in n for n in names + [emulator.lower(), (command or "").lower()]):
+            result.update(status="no-function")
             result["evidence"].append(why)
             return result
     if not managed:
@@ -306,7 +315,7 @@ def scan():
         managed = s in GCM_SYSTEMS
         if not managed and not info["addon"]:
             continue                     # Batocera's own consoles that GCM does not manage are not listed
-        row = classify(s, e, info["cores"], overrides, command_dirs(info["command"]), managed)
+        row = classify(s, e, info["cores"], overrides, command_dirs(info["command"]), managed, info["command"])
         row.update(source=info["source"], addon=info["addon"])
         if not e:
             row["emulator"] = "(launch command)"
@@ -318,12 +327,13 @@ def scan():
 
 def report(reg):
     lines = ["GCM emulator scan  %s  (Batocera %s)" % (reg["scanned"], reg["batocera"] or "unknown"), ""]
-    order = ("compatible", "compatible-own-storage", "new-console", "built-in", "excluded", "default")
+    order = ("compatible", "compatible-own-storage", "new-console", "built-in", "no-function", "excluded", "default")
     for status in order:
         rows = [r for r in reg["emulators"] if r["status"] == status]
         if not rows:
             continue
-        title = "ADD-ON CONSOLES AND EMULATORS (not managed by GCM yet)" if status == "new-console" else status.upper()
+        title = {"new-console": "ADD-ON CONSOLES AND EMULATORS (not managed by GCM yet)",
+                 "no-function": "NO DLC/UPDATE FUNCTION (the emulator cannot load updates or DLC)"}.get(status, status.upper())
         lines.append("%s (%d)" % (title, len(rows)))
         for r in rows:
             fam = (" -> %s backend" % r["backend"]) if r["route_as"] else ""
@@ -350,7 +360,7 @@ def main():
         return
     write(REGISTRY, json.dumps(reg, indent=1) + "\n")
     write(REPORT, text + "\n")
-    counts = {s: sum(r["status"] == s for r in reg["emulators"]) for s in ("built-in", "compatible", "compatible-own-storage", "new-console", "excluded", "default")}
+    counts = {s: sum(r["status"] == s for r in reg["emulators"]) for s in ("built-in", "compatible", "compatible-own-storage", "new-console", "no-function", "excluded", "default")}
     print("PASS: %d emulators scanned (%s); registry %s" % (len(reg["emulators"]),
           ", ".join("%d %s" % (n, s) for s, n in counts.items()), REGISTRY))
 

@@ -46,6 +46,11 @@ with tempfile.TemporaryDirectory() as t:
     (u / "configs/emulationstation/es_systems_retro2.cfg").write_text(
         "<systemList><system><name>retro2</name><command>/userdata/system/add-ons/retro2/run.sh %ROM%</command></system></systemList>")
     (u / "add-ons/retro2").mkdir(parents=True); (u / "add-ons/retro2/run.sh").write_text("#!/bin/bash\n")
+    # PS5 add-on run by Kyty through a launch command only, and a PS4 entry naming Kyty
+    (u / "configs/emulationstation/es_systems_ps5.cfg").write_text(
+        "<systemList><system><name>ps5</name><command>/userdata/system/add-ons/kyty/kyty-ps5.sh %ROM%</command></system>"
+        "<system><name>ps4</name><emulators><emulator name=\"kyty\"><cores><core>kyty</core></cores></emulator></emulators></system></systemList>")
+    (u / "add-ons/kyty").mkdir(parents=True); (u / "add-ons/kyty/kyty-ps5.sh").write_text("#!/bin/bash\n")
     env = dict(os.environ, GCM_SCAN_ROOT=str(r))
     out = subprocess.run([sys.executable, "-B", str(SCAN)], capture_output=True, text=True, env=env)
     print(out.stdout[-2500:], out.stderr[-1500:])
@@ -67,6 +72,10 @@ with tempfile.TemporaryDirectory() as t:
     check("Lime3DS (own 3DS storage) is found but not enabled", s("3ds", "lime3ds") == "compatible-own-storage")
     check("built-in emulators are routed under their own name", st[("switch", "citron")]["route_as"] == "citron")
     check("nextendo is excluded", s("switch", "nextendo") == "excluded")
+    check("Kyty on PS5 (launch command only) has no DLC/update function", s("ps5", "(launch command)") == "no-function")
+    check("Kyty named on PS4 has no DLC/update function", s("ps4", "kyty") == "no-function")
+    check("the reason is recorded", "cannot load updates or DLC" in st[("ps5", "(launch command)")]["evidence"][0])
+    check("the report lists it in its own section", "NO DLC/UPDATE FUNCTION" in (u / "logs/gcm-emulator-scan.txt").read_text())
     check("consoles GCM does not manage are not listed", ("snes", "libretro") not in st and ("xbox", "xemu") not in st)
     for emu in ("lichii", "lichii-366"):
         row = st.get(("switch2", emu), {})
