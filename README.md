@@ -1,4 +1,4 @@
-# GCM – Game Content Manager for Batocera (4.4)
+# GCM – Game Content Manager for Batocera (4.5)
 
 GCM adds a **Game Content Manager** to Batocera's game menu (Advanced Game Options) and main menu. It finds,
 verifies, installs, enables and uninstalls **updates and DLC** for each game, from your internal
@@ -26,7 +26,10 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
-## Changes since 4.4 (next release)
+## Changes in 4.5
+
+Release `GCM-v4.5`, for Batocera 44 stable.
+
 
 - **Symlinked ROM folders:** ROM FOLDERS ON OTHER DRIVES now shows where a linked ROM folder points
   (e.g. `LINK TO WD_BLACK/roms/ps3`) and can take it over: **USE IT AS A GCM DRIVE FOLDER** on the console's page,
@@ -148,14 +151,14 @@ Release `GCM-v3.6-preview-3` (5.4 MB). Tested on the Batocera v44 beta of Nov 16
 
 ## Install
 
-Download `gcm-v4.4-batocera44-x86_64.zip` from this repository's
+Download `gcm-v4.5-batocera44-x86_64.zip` from this repository's
 [Releases](https://github.com/klova5/Game-Content-Manager-GCM-for-Batocera/releases), copy it to
 `/userdata/system` on the Batocera device, then from Batocera's terminal (or an SSH session on the device):
 
 ```bash
 cd /userdata/system
-unzip gcm-v4.4-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v4.4-batocera44-x86_64.zip .
-cd gcm-v4.4
+unzip gcm-v4.5-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v4.5-batocera44-x86_64.zip .
+cd gcm-v4.5
 bash install.sh --check     # only checks the device; writes nothing
 bash install.sh --start     # installs and switches to GCM (and at every boot)
 ```
