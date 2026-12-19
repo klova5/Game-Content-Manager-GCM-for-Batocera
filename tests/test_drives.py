@@ -127,11 +127,50 @@ with tempfile.TemporaryDirectory() as t:
           and "switch" not in json.loads(cfgfile.read_text())["consoles"] and (ssd / "batocera-roms/switch/Drive Game.nsp").exists()
           and (roms / "switch/Internal Game.nsp").exists(), o)
 
-    (roms / "n64").rmdir(); os.symlink(str(ssd), roms / "n64")
+    (root / "userdata/elsewhere").mkdir(); (roms / "n64").rmdir(); os.symlink(str(root / "userdata/elsewhere"), roms / "n64")
     o = run("drives-console", "--console", "n64")
-    check("a ROM folder that is a link: explained, no drive choices", "LINK (NOT MANAGED BY GCM)" in o and "PAGE" not in o, o)
+    check("a link to internal storage: explained, nothing offered", "LINK (NOT MANAGED BY GCM)" in o and "NOT ON ANOTHER DRIVE" in o
+          and "PAGE" not in o and "ACTION" not in o, o)
     o = run("drives-use", "--console", "n64", "--folder", tok("AAAA-1111", "batocera-roms/ps3"))
     check("a ROM folder that is a link: use refused", o.startswith("ERROR") and "link" in o and not bound("/userdata/roms/n64"), o)
+    o = run("drives-convert", "--console", "n64")
+    check("a link to internal storage: convert refused, link kept", o.startswith("ERROR") and (roms / "n64").is_symlink(), o)
+
+    # links to folders on another drive (what users set up by hand): GCM can take them over
+    (ssd / "games/psp").mkdir(parents=True); (ssd / "games/psp/a.iso").write_bytes(b"p")
+    os.symlink(str(ssd / "games/psp"), roms / "psp")
+    (ssd / "games/wii").mkdir(); os.symlink("../../media/ROMS SSD/games/wii", roms / "wii")   # a relative link
+    os.symlink(str(ssd / "games/gone"), roms / "gamecube")                                    # dangling
+    o = run("drives")
+    check("a link to a drive folder shows where it goes", "PAGE\tPSP\tLINK TO ROMS SSD/games/psp" in o and "PAGE\tWII\tLINK TO ROMS SSD/games/wii" in o, o)
+    allact = [a for a in lines(o, "ACTION") if a[1].startswith("USE MY")]
+    check("main page offers to convert the 2 convertible links (not the dangling or internal one)",
+          len(allact) == 1 and allact[0][1] == "USE MY 2 LINKS AS GCM DRIVE FOLDERS" and "PSP, WII" in allact[0][3] and "GAMECUBE" not in allact[0][3], o)
+    o = run("drives-console", "--console", "gamecube")
+    check("a dangling link: says the folder is missing", "MISSING" in o and "ACTION" not in o, o)
+    o = run("drives-console", "--console", "psp")
+    conv = [a for a in lines(o, "ACTION") if a[1] == "USE IT AS A GCM DRIVE FOLDER"]
+    check("console page: offers USE IT AS A GCM DRIVE FOLDER, says games stay and how to undo",
+          len(conv) == 1 and "STAY WHERE THEY ARE" in conv[0][3] and "PUTS IT BACK" in conv[0][3], o)
+    o = run("drives-convert", "--console", "psp")
+    check("convert: OK", o.startswith("OK") and "UPDATE GAMELISTS" in o, o)
+    check("convert: the link is now a real folder with the drive folder mounted on it",
+          not (roms / "psp").is_symlink() and (roms / "psp").is_dir() and " 8:17 /games/psp " in (bound("/userdata/roms/psp") or [""])[0], info.read_text())
+    e = json.loads(cfgfile.read_text())["consoles"]["psp"]
+    check("convert: the link's target is saved", e["link"] == str(ssd / "games/psp") and e["path"] == "games/psp" and e["uuid"] == "AAAA-1111", e)
+    check("convert: games untouched on the drive", (ssd / "games/psp/a.iso").read_bytes() == b"p")
+    check("converted console shows ON the drive", "PAGE\tPSP\tON ROMS SSD" in run("drives"))
+    o = run("drives-convert-all")
+    check("convert all: the remaining (relative) link converted", o.startswith("OK") and "WII" in o and bound("/userdata/roms/wii")
+          and json.loads(cfgfile.read_text())["consoles"]["wii"]["link"] == "../../media/ROMS SSD/games/wii", o)
+    check("convert all: dangling and internal links left alone", (roms / "gamecube").is_symlink() and (roms / "n64").is_symlink())
+    check("no convert offer left", "USE MY" not in run("drives"))
+    info.write_text("\n".join(base) + "\n"); run("apply")  # reboot
+    check("converted folders come back at boot", bound("/userdata/roms/psp") and bound("/userdata/roms/wii"), info.read_text())
+    o = run("drives-release", "--console", "psp")
+    check("USE INTERNAL STORAGE on a converted link puts the link back", o.startswith("OK") and "LINK AGAIN" in o.upper()
+          and (roms / "psp").is_symlink() and os.readlink(roms / "psp") == str(ssd / "games/psp") and not bound("/userdata/roms/psp"), o)
+    check("the console is a link again on the page, convertible again", "PAGE\tPSP\tLINK TO ROMS SSD/games/psp" in run("drives"))
 
     with open(info, "a") as f:
         f.write("77 1 8:33 /games /userdata/roms/ps4 rw - bind none rw\n")
@@ -148,7 +187,19 @@ with tempfile.TemporaryDirectory() as t:
     check("choose another folder: old mount replaced", o.startswith("OK") and len(bound("/userdata/roms/amiga")) == 1
           and " 8:17 /batocera-roms/ps3 " in bound("/userdata/roms/amiga")[0], info.read_text())
     run("release-all")
-    check("release-all: GCM's mounts gone, the other mount kept", not bound("/userdata/roms/amiga") and len(bound("/userdata/roms/ps4")) == 1, info.read_text())
+    check("release-all: GCM's mounts gone, the other mount kept", not bound("/userdata/roms/amiga") and not bound("/userdata/roms/wii")
+          and len(bound("/userdata/roms/ps4")) == 1, info.read_text())
+    check("release-all (uninstall): a converted link is put back and forgotten", (roms / "wii").is_symlink()
+          and "wii" not in json.loads(cfgfile.read_text())["consoles"] and "amiga" in json.loads(cfgfile.read_text())["consoles"])
+
+    # a link put back only over GCM's own empty folder
+    run("drives-convert", "--console", "psp")
+    info.write_text("\n".join(l for l in base if "sdb1" not in l) + "\n")   # drive gone: nothing mounted
+    (roms / "psp/new.iso").write_bytes(b"n")                                   # user put a file in the internal folder
+    info.write_text("\n".join(base) + "\n")
+    o = run("drives-release", "--console", "psp")
+    check("release: a non-empty internal folder is kept, the link is not forced back", o.startswith("OK") and "NOT EMPTY" in o.upper()
+          and (roms / "psp/new.iso").exists() and not (roms / "psp").is_symlink(), o)
 
 print("ALL DRIVES TESTS PASS" if not fails else "FAILED: %s" % fails)
 sys.exit(1 if fails else 0)

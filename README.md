@@ -26,6 +26,15 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
+## Changes since 4.4 (next release)
+
+- **Symlinked ROM folders:** ROM FOLDERS ON OTHER DRIVES now shows where a linked ROM folder points
+  (e.g. `LINK TO WD_BLACK/roms/ps3`) and can take it over: **USE IT AS A GCM DRIVE FOLDER** on the console's page,
+  or **USE MY LINKS AS GCM DRIVE FOLDERS** for all of them at once. The link is replaced by a GCM drive folder for the
+  same folder on the drive, so GCM manages the console's updates and DLC like any other folder; the games stay where they
+  are. **USE INTERNAL STORAGE**, or uninstalling GCM, puts the original link back. Links to internal storage or to a
+  missing folder are left alone.
+
 ## Changes in 4.4
 
 Release `GCM-v4.4`, for Batocera 44 stable.

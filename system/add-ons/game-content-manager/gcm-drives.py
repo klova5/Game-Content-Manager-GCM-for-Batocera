@@ -10,11 +10,14 @@ Rules:
 - A drive that is not connected leaves the console on internal storage; nothing is moved or deleted.
 - Games already in the internal folder are hidden (not deleted) while the drive folder is in use.
 - GCM only unmounts mounts it made itself; a folder something else mounted is left alone.
-- A ROM folder that is a symlink is refused (remove the link first).
+- A ROM folder that is a symlink to a folder on another drive can be converted: the link is replaced by a GCM
+  drive folder for the same folder (games stay where they are), and USE INTERNAL STORAGE or uninstalling GCM
+  puts the link back. Links to anything else are left alone.
 
 Page lines are the GAME CONTENT MANAGER format (see gcm-report.py), so the frontend needs no change.
 Commands: drives | drives-console --console C | drives-others [--letter L] | drives-browse --console C --folder T
-          drives-use --console C --folder T | drives-release --console C | apply [--wait S] | release-all
+          drives-use --console C --folder T | drives-release --console C | drives-convert --console C
+          drives-convert-all | apply [--wait S] | release-all
 """
 import argparse, base64, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -202,6 +205,51 @@ def state(console, entry):
     return "pending", "NOT ACTIVE YET"
 
 
+def link_info(console):
+    """For a ROM folder that is a symlink: {raw, shown, drive, rel, ok, why}. ok: it can become a GCM drive folder."""
+    t = target(console)
+    try:
+        raw = os.readlink(t)
+    except OSError:
+        return None
+    real = Path(os.path.realpath(t))
+    try:
+        where = shown(real)
+    except ValueError:
+        where = str(real)
+    info = {"raw": raw, "shown": where, "drive": None, "rel": "", "ok": False, "why": ""}
+    if not real.is_dir():
+        info["why"] = "THE FOLDER IT POINTS TO IS MISSING (DRIVE NOT CONNECTED?)"
+        return info
+    best = None
+    for d in drives():
+        base = Path(os.path.realpath(host(d["point"])))
+        if (real == base or base in real.parents) and (best is None or len(str(base)) > len(str(best[1]))):
+            best = (d, base)
+    if not best:
+        info["why"] = "IT POINTS TO A FOLDER THAT IS NOT ON ANOTHER DRIVE"
+        return info
+    info.update(drive=best[0], rel="" if real == best[1] else str(real.relative_to(best[1])), ok=True)
+    return info
+
+
+def link_value(info):
+    if info and info["ok"]:
+        return "LINK TO %s/%s" % (info["drive"]["label"], info["rel"]) if info["rel"] else "LINK TO %s" % info["drive"]["label"]
+    return "LINK (NOT MANAGED BY GCM)"
+
+
+def convertible():
+    cfg = config()["consoles"]
+    found = []
+    for c in sorted(consoles() - set(cfg)):
+        if target(c).is_symlink() and not mounted_at(c):
+            info = link_info(c)
+            if info and info["ok"]:
+                found.append(c)
+    return found
+
+
 def internal_items(console):
     """Entries in the internal ROM folder (what a mount would hide), when nothing is mounted there."""
     t = target(console)
@@ -261,7 +309,7 @@ def console_row(console):
     if entry:
         value = state(console, entry)[1]
     elif target(console).is_symlink():
-        value = "LINK (NOT MANAGED BY GCM)"
+        value = link_value(link_info(console))
     elif mounted_at(console):
         value = "MOUNTED BY SOMETHING ELSE"
     else:
@@ -272,8 +320,14 @@ def console_row(console):
 def page_main():
     cfg = config()["consoles"]
     out("GROUP", "ROM FOLDERS ON OTHER DRIVES")
+    links = convertible()
     if not cfg:
         out("ROW", "NONE YET", "CHOOSE A CONSOLE BELOW")
+    if links:
+        out("ACTION", ("USE MY %d LINKS AS GCM DRIVE FOLDERS" % len(links)) if len(links) > 1 else "USE MY LINK AS A GCM DRIVE FOLDER", "",
+            "REPLACE THESE ROM FOLDER LINKS WITH GCM DRIVE FOLDERS?\n\n%s\n\nYOUR GAMES STAY WHERE THEY ARE: GCM SHOWS THE SAME "
+            "FOLDERS, NOW AND AT EVERY BOOT. ONLY THE LINKS ARE REPLACED. USE INTERNAL STORAGE (OR UNINSTALLING GCM) PUTS A LINK BACK."
+            % ", ".join(c.upper() for c in links), "drives-convert-all")
     for c in sorted(cfg):
         console_row(c)
     rest = sorted(consoles() - set(cfg))
@@ -328,8 +382,15 @@ def page_console(console):
             "USE INTERNAL STORAGE FOR %s AGAIN?\n\nGCM STOPS USING THE DRIVE FOLDER. NOTHING IS COPIED OR DELETED ON EITHER SIDE.\n\n%s"
             % (console.upper(), REFRESH), "drives-release --console %s" % console)
     elif t.is_symlink():
+        info = link_info(console) or {"ok": False, "shown": "?", "why": "GCM CANNOT READ THE LINK"}
         out("ROW", "STATUS", "LINK (NOT MANAGED BY GCM)")
-        out("ROW", "WHY", "GCM DOES NOT WRITE THROUGH LINKS. REMOVE THE LINK, THEN CHOOSE THE DRIVE FOLDER HERE.")
+        out("ROW", "POINTS TO", info["shown"])
+        if mounted_at(console):
+            out("ROW", "WHY", "ANOTHER SCRIPT OR SERVICE ALREADY MOUNTS A FOLDER HERE; GCM LEAVES IT ALONE.")
+        elif info["ok"]:
+            out("ACTION", "USE IT AS A GCM DRIVE FOLDER", "", convert_question(console, info), "drives-convert --console %s" % console)
+        else:
+            out("ROW", "WHY GCM CANNOT USE IT", info["why"])
         return
     elif mounted_at(console):
         out("ROW", "STATUS", "MOUNTED BY SOMETHING ELSE")
@@ -344,6 +405,12 @@ def page_console(console):
     for d in ds:
         out("PAGE", d["label"], free_text(host(d["point"])), "CHOOSE A FOLDER",
             "drives-browse --console %s --folder %s" % (console, folder_token(d["uuid"], "")))
+
+
+def convert_question(console, info):
+    return ("REPLACE THE LINK /userdata/roms/%s WITH A GCM DRIVE FOLDER FOR %s?\n\nYOUR GAMES STAY WHERE THEY ARE: GCM SHOWS THE "
+            "SAME FOLDER, NOW AND AT EVERY BOOT. ONLY THE LINK IS REPLACED. USE INTERNAL STORAGE (OR UNINSTALLING GCM) PUTS IT BACK."
+            % (console, link_value(info)[len("LINK TO "):]))
 
 
 def question(console, d, rel):
@@ -437,9 +504,82 @@ def release(console):
     ok, msg = unmount(console, entry)
     if not ok:
         out("ERROR", "Could not stop using the drive folder: %s" % msg); return 1
+    back = restore_link(console, entry)
     del cfg["consoles"][console]
     save(cfg)
-    out("OK", "%s uses internal storage again. Nothing was copied or deleted.\n\n%s" % (console.upper(), REFRESH))
+    if back is True:
+        out("OK", "%s uses its link again (%s), as before GCM used the drive folder. Nothing was copied or deleted.\n\n%s"
+            % (console.upper(), entry["link"], REFRESH))
+    elif back:
+        out("OK", "%s uses internal storage again. %s\n\n%s" % (console.upper(), back, REFRESH))
+    else:
+        out("OK", "%s uses internal storage again. Nothing was copied or deleted.\n\n%s" % (console.upper(), REFRESH))
+    return 0
+
+
+def restore_link(console, entry):
+    """A converted link: put it back (only over the empty folder GCM made). True, a reason, or None (not a link)."""
+    if not entry.get("link"):
+        return None
+    t = target(console)
+    if mounted_at(console) or t.is_symlink():
+        return "The link was not put back: something else is at /userdata/roms/%s." % console
+    try:
+        if t.is_dir():
+            if any(t.iterdir()):
+                return "The link (%s) was not put back: the internal folder is not empty." % entry["link"]
+            t.rmdir()
+        os.symlink(entry["link"], t)
+    except OSError as e:
+        return "The link (%s) was not put back: %s." % (entry["link"], e)
+    return True
+
+
+def convert(console):
+    """Replace a ROM folder link to a folder on another drive with a GCM drive folder for the same folder."""
+    console = check_console(console)
+    cfg = config()
+    t = target(console)
+    if console in cfg["consoles"] or not t.is_symlink() or mounted_at(console):
+        return False, "%s: not a link GCM can replace" % console.upper()
+    info = link_info(console)
+    if not info or not info["ok"]:
+        return False, "%s: %s" % (console.upper(), (info or {}).get("why", "GCM cannot read the link").lower())
+    d = info["drive"]
+    entry = {"uuid": d["uuid"], "drive": d["label"], "path": info["rel"], "added": now(), "link": info["raw"]}
+    os.unlink(t)
+    t.mkdir()
+    ok, msg = mount(console, entry)
+    if not ok:
+        try:
+            t.rmdir()
+            os.symlink(info["raw"], t)
+        except OSError:
+            pass
+        return False, "%s: %s (the link was put back)" % (console.upper(), msg)
+    cfg["consoles"][console] = entry
+    save(cfg)
+    return True, "%s: %s" % (console.upper(), link_value(info)[len("LINK TO "):])
+
+
+def convert_one(console):
+    ok, msg = convert(console)
+    if not ok:
+        out("ERROR", msg); return 1
+    out("OK", "%s games now come from %s through GCM (also after every boot while the drive is connected). The link was replaced; "
+              "nothing was copied or deleted.\n\n%s" % (console.upper(), msg.split(": ", 1)[1], REFRESH))
+    return 0
+
+
+def convert_all():
+    done, failed = [], []
+    for c in convertible():
+        ok, msg = convert(c)
+        (done if ok else failed).append(msg)
+    if not done:
+        out("ERROR", "No link was replaced.%s" % ("\n\n" + "\n".join(failed) if failed else "")); return 1
+    out("OK", "Now GCM drive folders (links replaced, nothing copied or deleted):\n%s%s\n\n%s"
+        % ("\n".join(done), ("\n\nNOT REPLACED:\n" + "\n".join(failed)) if failed else "", REFRESH))
     return 0
 
 
@@ -467,16 +607,24 @@ def apply(wait=0):
 
 
 def release_all():
-    for c, entry in sorted(config()["consoles"].items()):
+    """Uninstall: stop GCM's mounts; converted links are put back (and forgotten), so the games stay reachable."""
+    cfg = config()
+    for c, entry in sorted(cfg["consoles"].items()):
         ok, msg = unmount(c, entry)
         print("GCM drives: %s: %s" % (c, msg), flush=True)
+        if ok and entry.get("link"):
+            back = restore_link(c, entry)
+            print("GCM drives: %s: %s" % (c, "link put back" if back is True else back), flush=True)
+            if back is True:
+                del cfg["consoles"][c]
+    save(cfg)
     return 0
 
 
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=("drives", "drives-console", "drives-others", "drives-browse", "drives-use",
-                                       "drives-release", "apply", "release-all"))
+                                       "drives-release", "drives-convert", "drives-convert-all", "apply", "release-all"))
     p.add_argument("--console"); p.add_argument("--folder"); p.add_argument("--letter")
     p.add_argument("--create", action="store_true"); p.add_argument("--wait", type=int, default=0)
     a = p.parse_args(argv)
@@ -486,6 +634,8 @@ def main(argv=None):
     elif a.command == "drives-browse": page_browse(a.console, a.folder)
     elif a.command == "drives-use": return use(a.console, a.folder, a.create)
     elif a.command == "drives-release": return release(a.console)
+    elif a.command == "drives-convert": return convert_one(a.console)
+    elif a.command == "drives-convert-all": return convert_all()
     elif a.command == "apply": return apply(a.wait)
     elif a.command == "release-all": return release_all()
     return 0
