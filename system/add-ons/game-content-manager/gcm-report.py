@@ -11,6 +11,7 @@ The page is built from these lines (one per row), so the frontend needs no chang
 Commands: summary | details --system S --emulator E | manual | manual-install --token T | manual-remove --token T | rescan
           mc | mc-console --console C | mc-file / mc-games --console C --token T | mc-browse --console C --token T --folder F
           mc-mark --console C --token T --kind game|update|dlc|clear | mc-pair ... --game G|none | mc-copy ... --folder F
+          drives... (4.4, ROM FOLDERS ON OTHER DRIVES): passed to gcm-drives.py
 """
 import argparse, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -139,8 +140,19 @@ def summary():
         out("PAGE", "COPIED AS-IS BY YOU", "%d FILES" % len(manifest), "FILES GCM CANNOT IDENTIFY", "manual")
     out("GROUP", "WINDOWS GAMES")
     out("PAGE", "MANUAL CONTENT", "MARK, PAIR AND COPY FILES YOURSELF", "MANUAL CONTENT", "mc")
+    if DRIVES.is_file():
+        out("GROUP", "STORAGE")
+        out("PAGE", "ROM FOLDERS ON OTHER DRIVES", drives_value(), "ROM FOLDERS ON OTHER DRIVES", "drives")
     out("GROUP", "")
     out("ACTION", "RESCAN NOW", "", "SCAN EMULATORS AND CONTENT NOW?\n\nTHIS CAN TAKE A FEW MINUTES.", "rescan")
+
+
+DRIVES = Path(__file__).resolve().with_name("gcm-drives.py")  # 4.4: ROM FOLDERS ON OTHER DRIVES (its own page lines)
+
+
+def drives_value():
+    n = len(read(CONTENT / "rom-drives.json", {}).get("consoles") or {})
+    return ("%d CONSOLE%s" % (n, "" if n == 1 else "S")) if n else "USE A FOLDER ON ANOTHER DRIVE"
 
 
 def emu_row(r):
@@ -651,6 +663,8 @@ def mc_copy(console, t, folder):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1].startswith("drives"):
+        return subprocess.run([sys.executable, "-B", str(DRIVES), *sys.argv[1:]]).returncode
     p = argparse.ArgumentParser()
     p.add_argument("command", nargs="?", default="summary",
                    choices=("summary", "details", "manual", "manual-install", "manual-remove", "rescan",

@@ -191,6 +191,10 @@ def uninstall():
         subprocess.run([sys.executable, '-B', str(switch), 'v34'])
         for name in ('GCM',) + LEGACY_SERVICES:
             subprocess.run(['batocera-services', 'disable', name], capture_output=True)
+    drives = SYSTEM / 'add-ons/game-content-manager/gcm-drives.py'
+    if drives.exists() and 'GCM_TARGET_ROOT' not in os.environ:
+        # 4.4: stop using drive folders for ROMs (the saved choices stay in game-content unless --purge)
+        subprocess.run([sys.executable, '-B', str(drives), 'release-all'])
     removed = 0
     for rel in record['files']:
         p = SYSTEM / rel

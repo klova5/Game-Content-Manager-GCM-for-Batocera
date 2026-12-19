@@ -26,6 +26,16 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
+## Changes since 4.3 (next release)
+
+- **ROM FOLDERS ON OTHER DRIVES** (GAME CONTENT MANAGER → STORAGE): keep a console's games on another drive.
+  Pick the console, the drive and the folder (or let GCM create `<console>` there); GCM shows that folder as
+  `/userdata/roms/<console>`, now and at every boot. It is a bind mount, not a symlink, so GCM, the emulators
+  and the game lists see a normal folder. The drive is remembered by its ID, so renaming it or changing USB ports
+  does not matter. If the drive is not connected, the console uses internal storage; nothing is ever copied or
+  deleted. **USE INTERNAL STORAGE** undoes it. After a change: Main menu → Game settings → Update gamelists.
+  GCM refuses a ROM folder that is a symlink and leaves alone a folder something else already mounted.
+
 ## Changes in 4.3
 
 Release `GCM-v4.3`, for Batocera 44 stable.

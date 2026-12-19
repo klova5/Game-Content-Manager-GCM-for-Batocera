@@ -84,6 +84,14 @@ case "${1:-}" in
         rm -f "$CANCEL"
         mkdir -p "$LOGDIR"
 
+        # 4.4: ROM FOLDERS ON OTHER DRIVES. Mount the saved drive folders before GCM's frontend reads the game
+        # lists, then keep trying in the background for drives that are not mounted yet (90 seconds).
+        DRIVES="$ADDON/gcm-drives.py"
+        if [ -f "$DRIVES" ]; then
+            timeout 20 python3 -B "$DRIVES" apply >>"$LOGDIR/gcm-drives.log" 2>&1 </dev/null
+            nohup python3 -B "$DRIVES" apply --wait 90 >>"$LOGDIR/gcm-drives.log" 2>&1 </dev/null &
+        fi
+
         nohup python3 -u "$BOOT" >>"$LOG" 2>&1 </dev/null &
         echo "$!" > "$PIDFILE"
 
