@@ -35,8 +35,10 @@ Release `GCM-v4.5`, for Batocera 44 stable.
   (e.g. `LINK TO WD_BLACK/roms/ps3`) and can take it over: **USE IT AS A GCM DRIVE FOLDER** on the console's page,
   or **USE MY LINKS AS GCM DRIVE FOLDERS** for all of them at once. The link is replaced by a GCM drive folder for the
   same folder on the drive, so GCM manages the console's updates and DLC like any other folder; the games stay where they
-  are. **USE INTERNAL STORAGE**, or uninstalling GCM, puts the original link back. Links to internal storage or to a
-  missing folder are left alone.
+  are, and GCM finds the drive by its ID, so a drive whose name changes (e.g. NVMe drives renumbered at boot) keeps
+  working. A link broken by such a rename is recognised when the same folder is on a connected drive, and can be
+  converted too. **USE INTERNAL STORAGE**, or uninstalling GCM, puts a link back, pointing where the folder is now.
+  Links to internal storage or to a missing folder are left alone.
 
 ## Changes in 4.4
 

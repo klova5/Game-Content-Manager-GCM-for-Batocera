@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory() as t:
     o = run("drives-console", "--console", "psp")
     conv = [a for a in lines(o, "ACTION") if a[1] == "USE IT AS A GCM DRIVE FOLDER"]
     check("console page: offers USE IT AS A GCM DRIVE FOLDER, says games stay and how to undo",
-          len(conv) == 1 and "STAY WHERE THEY ARE" in conv[0][3] and "PUTS IT BACK" in conv[0][3], o)
+          len(conv) == 1 and "STAY WHERE THEY ARE" in conv[0][3] and "PUTS A LINK BACK" in conv[0][3], o)
     o = run("drives-convert", "--console", "psp")
     check("convert: OK", o.startswith("OK") and "UPDATE GAMELISTS" in o, o)
     check("convert: the link is now a real folder with the drive folder mounted on it",
@@ -200,6 +200,33 @@ with tempfile.TemporaryDirectory() as t:
     o = run("drives-release", "--console", "psp")
     check("release: a non-empty internal folder is kept, the link is not forced back", o.startswith("OK") and "NOT EMPTY" in o.upper()
           and (roms / "psp/new.iso").exists() and not (roms / "psp").is_symlink(), o)
+
+    # the drive's /media name changes (NVMe drives renumbered at boot)
+    (ssd / "games/dc").mkdir(); (ssd / "games/dc/d.cdi").write_bytes(b"d")
+    os.symlink(str(root / "media/OLD NAME/games/dc"), roms / "dc")          # a link made when the drive had another name
+    o = run("drives-others")
+    check("a broken link whose folder is on a connected drive: found", "PAGE\tDC\tBROKEN LINK - FOLDER FOUND ON ROMS SSD" in o, o)
+    o = run("drives-console", "--console", "dc")
+    check("its page says where and why, and offers to convert", "FOUND ON\tROMS SSD/games/dc (THE DRIVE'S NAME CHANGED)" in o
+          and "ACTION\tUSE IT AS A GCM DRIVE FOLDER" in o, o)
+    o = run("drives-convert", "--console", "dc")
+    check("a broken link converts to the folder where it is now", o.startswith("OK") and " 8:17 /games/dc " in (bound("/userdata/roms/dc") or [""])[0], o)
+    os.symlink(str(root / "media/NOWHERE/games/zzz"), roms / "saturn")
+    check("a broken link with no folder anywhere stays MISSING", "MISSING" in run("drives-console", "--console", "saturn"))
+
+    new_ssd = root / "media/RENAMED"; ssd.rename(new_ssd)                  # reboot: the same drive, another name
+    base2 = [l.replace("/media/ROMS\\040SSD", "/media/RENAMED") for l in base]
+    info.write_text("\n".join(base2) + "\n")
+    o = run("apply")
+    check("after the rename, boot mounts the same folders from the new name", "dc: mounted /media/RENAMED/games/dc" in o
+          and " 8:17 /games/dc " in (bound("/userdata/roms/dc") or [""])[0], o)
+    o = run("drives-console", "--console", "dc")
+    check("the page shows the drive's current name", "ROW\tDRIVE\tRENAMED" in o and "STATUS\tON RENAMED" in o, o)
+    o = run("drives-release", "--console", "dc")
+    check("undo after the rename: the link points where the folder is now", o.startswith("OK") and (roms / "dc").is_symlink()
+          and os.readlink(roms / "dc") == str(new_ssd / "games/dc") and (roms / "dc" / "d.cdi").exists(), o)
+    o = run("drives-console", "--console", "dc")
+    check("and it shows as a working link again", "POINTS TO\t/media/RENAMED/games/dc" in o and "ACTION\tUSE IT AS A GCM DRIVE FOLDER" in o, o)
 
 print("ALL DRIVES TESTS PASS" if not fails else "FAILED: %s" % fails)
 sys.exit(1 if fails else 0)

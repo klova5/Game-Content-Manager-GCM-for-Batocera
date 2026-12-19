@@ -217,8 +217,13 @@ def link_info(console):
         where = shown(real)
     except ValueError:
         where = str(real)
-    info = {"raw": raw, "shown": where, "drive": None, "rel": "", "ok": False, "why": ""}
+    info = {"raw": raw, "shown": where, "drive": None, "rel": "", "ok": False, "why": "", "broken": False}
     if not real.is_dir():
+        found = renamed(raw)
+        if found:
+            # a drive's /media name changes (e.g. NVMe drives renumbered at boot): the same folder on a connected drive
+            info.update(drive=found[0], rel=found[1], ok=True, broken=True)
+            return info
         info["why"] = "THE FOLDER IT POINTS TO IS MISSING (DRIVE NOT CONNECTED?)"
         return info
     best = None
@@ -233,7 +238,23 @@ def link_info(console):
     return info
 
 
+def renamed(raw):
+    """A link into /media/<old name>/<folder> that is broken: (drive, folder) when exactly one connected drive has
+    that folder (its /media name changed). None otherwise."""
+    path = raw if raw.startswith("/") else os.path.normpath(os.path.join("/userdata/roms", raw))
+    if path.startswith(str(ROOT).rstrip("/") + "/") and str(ROOT) != "/":
+        path = "/" + os.path.relpath(path, ROOT)
+    parts = Path(path).parts
+    if len(parts) < 4 or parts[1] not in ("media", "mnt"):
+        return None
+    rest = str(Path(*parts[3:]))
+    hits = [d for d in drives() if (host(d["point"]) / rest).is_dir() and not (host(d["point"]) / rest).is_symlink()]
+    return (hits[0], rest) if len(hits) == 1 else None
+
+
 def link_value(info):
+    if info and info["ok"] and info.get("broken"):
+        return "BROKEN LINK - FOLDER FOUND ON %s" % info["drive"]["label"]
     if info and info["ok"]:
         return "LINK TO %s/%s" % (info["drive"]["label"], info["rel"]) if info["rel"] else "LINK TO %s" % info["drive"]["label"]
     return "LINK (NOT MANAGED BY GCM)"
@@ -373,7 +394,8 @@ def page_console(console):
     if entry:
         code, text = state(console, entry)
         out("ROW", "STATUS", text)
-        out("ROW", "DRIVE", entry.get("drive", "?"))
+        d = drive_by_uuid(entry.get("uuid"))
+        out("ROW", "DRIVE", d["label"] if d else "%s (NOT CONNECTED)" % entry.get("drive", "?"))
         out("ROW", "FOLDER", "/" + entry.get("path", ""))
         if code == "pending":
             out("ACTION", "USE IT NOW", "", "USE THE DRIVE FOLDER FOR %s NOW?" % console.upper(),
@@ -388,9 +410,11 @@ def page_console(console):
         if mounted_at(console):
             out("ROW", "WHY", "ANOTHER SCRIPT OR SERVICE ALREADY MOUNTS A FOLDER HERE; GCM LEAVES IT ALONE.")
         elif info["ok"]:
+            if info.get("broken"):
+                out("ROW", "FOUND ON", "%s/%s (THE DRIVE'S NAME CHANGED)" % (info["drive"]["label"], info["rel"]))
             out("ACTION", "USE IT AS A GCM DRIVE FOLDER", "", convert_question(console, info), "drives-convert --console %s" % console)
         else:
-            out("ROW", "WHY GCM CANNOT USE IT", info["why"])
+            out("ROW", "WHY", info["why"])
         return
     elif mounted_at(console):
         out("ROW", "STATUS", "MOUNTED BY SOMETHING ELSE")
@@ -407,10 +431,14 @@ def page_console(console):
             "drives-browse --console %s --folder %s" % (console, folder_token(d["uuid"], "")))
 
 
+def where_text(info):
+    return "%s/%s" % (info["drive"]["label"], info["rel"]) if info["rel"] else info["drive"]["label"]
+
+
 def convert_question(console, info):
     return ("REPLACE THE LINK /userdata/roms/%s WITH A GCM DRIVE FOLDER FOR %s?\n\nYOUR GAMES STAY WHERE THEY ARE: GCM SHOWS THE "
-            "SAME FOLDER, NOW AND AT EVERY BOOT. ONLY THE LINK IS REPLACED. USE INTERNAL STORAGE (OR UNINSTALLING GCM) PUTS IT BACK."
-            % (console, link_value(info)[len("LINK TO "):]))
+            "SAME FOLDER, NOW AND AT EVERY BOOT, EVEN IF THE DRIVE'S NAME CHANGES. ONLY THE LINK IS REPLACED. USE INTERNAL STORAGE "
+            "(OR UNINSTALLING GCM) PUTS A LINK BACK." % (console, where_text(info)))
 
 
 def question(console, d, rel):
@@ -508,8 +536,8 @@ def release(console):
     del cfg["consoles"][console]
     save(cfg)
     if back is True:
-        out("OK", "%s uses its link again (%s), as before GCM used the drive folder. Nothing was copied or deleted.\n\n%s"
-            % (console.upper(), entry["link"], REFRESH))
+        out("OK", "%s uses a link again, as before GCM used the drive folder: %s. Nothing was copied or deleted.\n\n%s"
+            % (console.upper(), entry.get("link_now", entry["link"]), REFRESH))
     elif back:
         out("OK", "%s uses internal storage again. %s\n\n%s" % (console.upper(), back, REFRESH))
     else:
@@ -524,14 +552,20 @@ def restore_link(console, entry):
     t = target(console)
     if mounted_at(console) or t.is_symlink():
         return "The link was not put back: something else is at /userdata/roms/%s." % console
+    link = entry["link"]
+    d = drive_by_uuid(entry.get("uuid"))
+    if d:
+        # point it where the folder is now (the drive's /media name may have changed since the link was made)
+        link = str(Path(d["point"]) / entry["path"]) if entry.get("path") else d["point"]
     try:
         if t.is_dir():
             if any(t.iterdir()):
-                return "The link (%s) was not put back: the internal folder is not empty." % entry["link"]
+                return "The link (%s) was not put back: the internal folder is not empty." % link
             t.rmdir()
-        os.symlink(entry["link"], t)
+        os.symlink(str(host(link)) if str(ROOT) != "/" and link.startswith("/") else link, t)
     except OSError as e:
-        return "The link (%s) was not put back: %s." % (entry["link"], e)
+        return "The link (%s) was not put back: %s." % (link, e)
+    entry["link_now"] = link
     return True
 
 
@@ -559,7 +593,7 @@ def convert(console):
         return False, "%s: %s (the link was put back)" % (console.upper(), msg)
     cfg["consoles"][console] = entry
     save(cfg)
-    return True, "%s: %s" % (console.upper(), link_value(info)[len("LINK TO "):])
+    return True, "%s: %s" % (console.upper(), where_text(info))
 
 
 def convert_one(console):
