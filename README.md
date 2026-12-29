@@ -26,6 +26,14 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
+## Changes since 4.5 (next release)
+
+- **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
+  Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
+  for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and
+  the GAME CONTENT MANAGER page lists it as SUPPORTED VIA RYUJINX (it was under NEEDS WORK). GCM checks the sharing on
+  disk first: Emuendo's launcher, or its games' lists being links to Ryujinx's.
+
 ## Changes in 4.5
 
 Release `GCM-v4.5`, for Batocera 44 stable.

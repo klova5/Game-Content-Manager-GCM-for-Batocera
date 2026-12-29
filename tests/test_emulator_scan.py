@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as t:
     (u / "configs/emulationstation").mkdir(parents=True)
     (u / "configs/emulationstation/es_systems_switch.cfg").write_text("<systemList>%s</systemList>" % system("switch",
         ("citron", ["citron"]), ("ryujinx", ["ryujinx"]), ("nextendo", ["nextendo"]), ("eden", ["eden"]),
-        ("sudachi", ["sudachi"]), ("ryubing", ["ryubing"]), ("mystery", ["mystery"]), ("torzu", ["torzu"]), ("kenjinx", ["kenjinx"])))
+        ("sudachi", ["sudachi"]), ("ryubing", ["ryubing"]), ("mystery", ["mystery"]), ("torzu", ["torzu"]), ("kenjinx", ["kenjinx"]), ("Emuendo", ["NetPlay"])))
     yuzu = u / "configs/yuzu"; yuzu.mkdir(parents=True)
     (yuzu / "qt-config.ini").write_text("[Data%20Storage]\nnand_directory=/userdata/system/configs/citron/nand\n[UI]\nPaths\\external_content_dirs\\size=1\n")
     (u / "configs/eden").symlink_to(yuzu)               # as on the author's device: Eden shares Citron's folder
@@ -32,6 +32,9 @@ with tempfile.TemporaryDirectory() as t:
     (u / "configs/kenjinx").symlink_to(ryujinx)         # a Ryujinx fork sharing Ryujinx's folder
     ryu = u / "configs/Ryubing"; (ryu / "bis").mkdir(parents=True)
     (ryu / "Config.json").write_text(json.dumps({"version": 60, "game_dirs": ["/userdata/roms/switch"]}))
+    # Emuendo (BUA add-on): its own Ryujinx settings; it shares only each game's update and DLC lists with Ryujinx
+    emudir = u / "configs/emuendo/Ryujinx"; (emudir / "games").mkdir(parents=True)
+    (emudir / "Config.json").write_text(json.dumps({"game_dirs": ["/userdata/roms/switch"]}))
     (r / "userdata/saves/3ds/lime3ds/sdmc/Nintendo 3DS").mkdir(parents=True)
     # Switch 2 add-on as on the author's device: own console, launch command, Lichii files deep in the add-on
     (u / "configs/emulationstation/es_systems_switch2.cfg").write_text(
@@ -83,6 +86,26 @@ with tempfile.TemporaryDirectory() as t:
               row.get("status") == "built-in" and row.get("family") == "lichii" and row.get("backend") == "switch2")
     row = st.get(("retro2", "(launch command)"), {})
     check("an add-on console with only a launch command is listed, with no family", row.get("status") == "new-console" and row.get("family") is None)
+    check("Emuendo's own Ryujinx with no sign of shared lists: found but not enabled",
+          s("switch", "Emuendo") == "compatible-own-storage" and st[("switch", "Emuendo")]["route_as"] is None)
+    scan = lambda: {(e["system"], e["emulator"]): e for e in (subprocess.run([sys.executable, "-B", str(SCAN)], capture_output=True, text=True, env=env)
+                    and json.loads((u / "add-ons/game-content-manager/emulator-registry.json").read_text())["emulators"])}
+    (u / "add-ons/emuendo").mkdir(parents=True)
+    (u / "add-ons/emuendo/emuendo_launch.py").write_text('RYUJINX_HOME = "/userdata/system/configs/Ryujinx"   # the Switch add-on\'s Ryujinx\n'
+                                                         'def _share_updates_dlc():\n    pass\n')
+    e = scan()[("switch", "Emuendo")]
+    check("Emuendo whose launcher links the lists: compatible, routed as ryujinx-emu",
+          e["status"] == "compatible" and e["route_as"] == "ryujinx-emu" and e["backend"] == "ryujinx"
+          and "launcher links" in e["evidence"][0] and e["config"] == "userdata/system/configs/emuendo/Ryujinx/Config.json")
+    (u / "add-ons/emuendo/emuendo_launch.py").unlink()
+    (ryujinx / "games/0100152000022000").mkdir(parents=True); (ryujinx / "games/0100152000022000/updates.json").write_text('{"selected": "", "paths": []}')
+    (emudir / "games/0100152000022000").mkdir(); (emudir / "games/0100152000022000/updates.json").symlink_to(ryujinx / "games/0100152000022000/updates.json")
+    e = scan()[("switch", "Emuendo")]
+    check("Emuendo whose game lists are links to Ryujinx's: compatible, routed as ryujinx-emu",
+          e["status"] == "compatible" and e["route_as"] == "ryujinx-emu" and "are links to Ryujinx's" in e["evidence"][0])
+    (emudir / "games/0100152000022000/updates.json").unlink()
+    (emudir / "games/0100152000022000/updates.json").symlink_to(u / "configs/elsewhere.json")
+    check("a link somewhere else is no proof", scan()[("switch", "Emuendo")]["status"] == "compatible-own-storage")
     check("report has a section for new add-on consoles", "ADD-ON CONSOLES AND EMULATORS" in (u / "logs/gcm-emulator-scan.txt").read_text())
     check("report written", (u / "logs/gcm-emulator-scan.txt").is_file())
     (u / "add-ons/game-content-manager/emulator-registry-overrides.json").write_text('{"eden": "off", "mystery": "ryujinx"}')

@@ -46,6 +46,23 @@ EXCLUDED = (("nextendo", "GCM's menu skips this emulator"), ("xemu", "GCM's menu
 # Emulators that cannot load updates or DLC at all, matched in their name, cores or launch command.
 NO_FUNCTION = (("kyty", "Kyty cannot load updates or DLC: it tells every game that no DLC is installed and "
                         "mounts only the game's own folder"),)
+# Emulators with their own settings that share a backend's per-game update and DLC lists (links to the
+# backend's files), so what GCM installs for that backend is theirs too. Each needs proof on disk.
+def emuendo_shares():
+    """Emuendo (BUA add-on, Switch online play): its own Ryujinx in configs/emuendo/Ryujinx, whose
+    games/<id>/updates.json and dlc.json are links to the Switch add-on Ryujinx's (made at every launch)."""
+    ryu = os.path.realpath(str(U / "system/configs/Ryujinx/games"))
+    for f in sorted((U / "system/configs/emuendo/Ryujinx/games").glob("*/*.json"))[:2000]:
+        if f.name in ("updates.json", "dlc.json") and f.is_symlink():
+            if os.path.realpath(str(f)).startswith(ryu.rstrip("/") + "/"):
+                return "its games' update and DLC lists are links to Ryujinx's (%s)" % str(f.relative_to(ROOT))
+    launcher = read(U / "system/add-ons/emuendo/emuendo_launch.py")
+    if "_share_updates_dlc" in launcher and 'RYUJINX_HOME = "/userdata/system/configs/Ryujinx"' in launcher:
+        return "its launcher links each game's update and DLC lists to Ryujinx's (add-ons/emuendo/emuendo_launch.py)"
+    return None
+
+
+SHARES_LISTS = {"emuendo": ("ryujinx", emuendo_shares, "userdata/system/configs/emuendo/Ryujinx/Config.json")}
 # Where each backend reads and writes: a new emulator is only enabled if its files are these files.
 BACKEND_PATHS = {
     "yuzu": ["system/configs/yuzu/qt-config.ini"],
@@ -258,6 +275,15 @@ def classify(system, emulator, cores, overrides, extra_dirs=(), managed=True, co
             result.update(status="built-in", family=fam, backend=BACKEND[fam], route_as=n)
             result["evidence"].append("supported by name (%s)" % n)
             return result
+    for prefix, (fam, check, cfg) in SHARES_LISTS.items():
+        if emulator.lower().startswith(prefix) and system in FAMILIES[fam][0] and forced in (None, fam):
+            why = check()
+            if why:
+                result.update(status="compatible", family=fam, backend=BACKEND[fam], route_as=ROUTE_AS[fam],
+                              config=cfg if (ROOT / cfg).exists() else None)
+                result["evidence"].append(why)
+                result["evidence"].append("same update and DLC lists as the %s backend: enabled" % BACKEND[fam])
+                return result
     families = [forced] if forced in FAMILIES else [f for f, (systems, _, _) in FAMILIES.items() if system in systems]
     for fam in families:
         systems, hints, check = FAMILIES[fam]
