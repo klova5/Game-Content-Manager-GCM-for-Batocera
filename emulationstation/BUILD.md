@@ -37,6 +37,41 @@ cmake --build <build>
 
 The release ships the result with debug data removed (`strip --strip-debug`).
 
+### ScreenScraper
+
+Batocera's frontend compiles the ScreenScraper scraper in only when it is built with a ScreenScraper
+developer login (`#ifdef SCREENSCRAPER_DEV_LOGIN`); without one, ScreenScraper is missing from the scraper
+list. Batocera builds with its own private login. GCM builds with GCM's own, which is **never committed**:
+it lives in a keys file on the build machine, as Batocera's does (`keys.txt`).
+
+1. Once, create the keys file (it prompts; nothing is shown or saved in the shell history):
+
+   ```bash
+   read -rp "devid: " ID; read -rsp "devpassword: " PW; echo; read -rp "softname: " SN; printf 'SCREENSCRAPER_DEV_LOGIN=devid=%s&devpassword=%s\nSCREENSCRAPER_SOFTNAME=%s\n' "$ID" "$PW" "$SN" > ~/.gcm-keys && chmod 600 ~/.gcm-keys && unset ID PW SN
+   ```
+
+   The login is put into URLs as is, so a password with characters other than letters, digits, `-`, `_`
+   and `.` must be written URL-encoded, and must not contain `"` or `\`. The softname is the name
+   registered with ScreenScraper (ES sends it followed by its version, e.g. `GCM 42`); without it, ES
+   would send `Batocera-Emulationstation`.
+
+2. Add both to the cmake command above:
+
+   ```bash
+   -DSCREENSCRAPER_DEV_LOGIN="$(grep -E '^SCREENSCRAPER_DEV_LOGIN=' ~/.gcm-keys | cut -d= -f2-)" \
+   -DSCREENSCRAPER_SOFTNAME="$(grep -E '^SCREENSCRAPER_SOFTNAME=' ~/.gcm-keys | cut -d= -f2-)"
+   ```
+
+   cmake caches them: after changing the keys file, re-run cmake (or delete the build folder).
+
+3. Check the result has the scraper (prints `SCREENSCRAPER IN`):
+
+   ```bash
+   grep -q jeuInfos.php <build>/emulationstation && echo "SCREENSCRAPER IN" || echo "SCREENSCRAPER MISSING"
+   ```
+
+The login ends up inside the released binary, as in Batocera's, so use a login made for GCM only.
+
 ## Rebasing on a new Batocera version
 
 Take the EmulationStation commit and patches listed in that Batocera version's
