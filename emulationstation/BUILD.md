@@ -37,6 +37,13 @@ cmake --build <build>
 
 The release ships the result with debug data removed (`strip --strip-debug`).
 
+### With Batocera's build system (tools/build-frontend.sh)
+
+[`tools/build-frontend.sh`](../tools/build-frontend.sh) does all of the above on a PC with Batocera 44's
+build system, whose `make x86_64-pkg PKG=batocera-emulationstation` has been run once (a few hours): it takes
+that build's patched frontend source, applies GCM's changes from GitHub, and builds in Batocera's build
+container with the ScreenScraper login below.
+
 ### ScreenScraper
 
 Batocera's frontend compiles the ScreenScraper scraper in only when it is built with a ScreenScraper
