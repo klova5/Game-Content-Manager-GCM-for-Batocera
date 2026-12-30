@@ -1,0 +1,12 @@
+#!/bin/bash
+# GCM 5.0 pre-release test: Eden with the new Switch add-on (commit d9a3d2c), on top of an installed GCM 5.0.
+# Run on the Batocera box:  curl -fsSL <raw URL of this file> | bash
+B=https://raw.githubusercontent.com/klova5/Game-Content-Manager-GCM-for-Batocera/d9a3d2c/system
+cd /userdata/system || exit 1
+fail=0
+for f in add-ons/game-content-manager/gcm-emulator-scan.py gcm-native-test/step59-citron-backend-v01/citron-dlc-toggle.py gcm-native-test/step59-citron-backend-v01/citron-install-provider-v02.py gcm-native-test/step59-citron-backend-v01/citron-native-query-v02.py gcm-native-test/step59-citron-backend-v01/citron-update-coverage-v02.py gcm-native-test/step59-citron-backend-v01/citron-update-coverage-v03.py gcm-native-test/step59-citron-backend-v01/citron-update-inventory-snapshot-v03.py gcm-native-test/step59-citron-backend-v01/citron-update-registration-transaction-v03.py gcm-native-test/step60-shared-switch/citron-configuration-transaction-measured-v01.py gcm-native-test/step60-shared-switch/citron-configuration-transaction.py gcm-native-test/step60-shared-switch/citron-content-catalog.py gcm-native-test/step60-shared-switch/citron-content-registration.py gcm-native-test/step60-shared-switch/citron-install-provider-v02-measured-v01-space-v01.py gcm-native-test/step60-shared-switch/citron-install-provider-v02-measured-v01.py gcm-native-test/step60-shared-switch/citron-install-provider-v02.py gcm-native-test/step60-shared-switch/citron-install-provider-v03-measured-v01-space-v01.py gcm-native-test/step60-shared-switch/citron-install-provider-v03-measured-v01.py gcm-native-test/step60-shared-switch/citron-install-provider-v03.py gcm-native-test/step60-shared-switch/citron-installed-rows-measured-v01.py gcm-native-test/step60-shared-switch/citron-installed-rows.py gcm-native-test/step61-common-content/beta-switch-dlc-inplace-v02/gcm-switch-fresh-menu-v02.py ; do
+    if curl -fsSL "$B/$f" -o "$f.gcmnew"; then mv "$f.gcmnew" "$f"; else echo "FAILED $f"; rm -f "$f.gcmnew"; fail=1; fi
+done
+[ $fail = 0 ] && echo "PASS: 21 files updated" || { echo "FAIL: some files were not updated"; exit 1; }
+python3 -B add-ons/game-content-manager/gcm-emulator-scan.py | tail -1
+python3 -c "import json;[print(e['emulator'],'|',e['status'],'|',e.get('route_as')) for e in json.load(open('/userdata/system/add-ons/game-content-manager/emulator-registry.json'))['emulators'] if e['system']=='switch']"
