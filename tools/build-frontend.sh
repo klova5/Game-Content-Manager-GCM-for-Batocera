@@ -22,8 +22,16 @@ die() { echo "FAIL: $*" >&2; exit 1; }
 
 [ -f "$BATO/output/x86_64/host/share/buildroot/toolchainfile.cmake" ] \
     || die "no Batocera toolchain in $BATO (run: make x86_64-pkg PKG=batocera-emulationstation)"
-ES_BUILT=$(ls -d "$BATO"/output/x86_64/build/batocera-emulationstation-"$ES_COMMIT"* 2>/dev/null | head -1)
-[ -n "$ES_BUILT" ] || die "Batocera's frontend $ES_COMMIT was not built in $BATO"
+ES_BUILT=""
+for d in "$BATO"/output/x86_64/build/batocera-emulationstation-*; do
+    [ -f "$d/es-app/src/guis/GuiMenu.cpp" ] && [ -f "$d/.stamp_patched" ] && ES_BUILT=$d
+done
+if [ -z "$ES_BUILT" ]; then
+    ls -d "$BATO"/output/x86_64/build/batocera-emulationstation* 2>&1 || true
+    die "no patched Batocera frontend source in $BATO/output/x86_64/build (did make x86_64-pkg PKG=batocera-emulationstation finish?)"
+fi
+case "$ES_BUILT" in *"$ES_COMMIT"*) ;; *) die "$ES_BUILT is not Batocera 44's frontend ($ES_COMMIT)";; esac
+echo "== Batocera frontend: $ES_BUILT"
 [ -f "$KEYS" ] || die "no keys file $KEYS (see emulationstation/BUILD.md)"
 grep -qE '^SCREENSCRAPER_DEV_LOGIN=devid=[^&]+&devpassword=.+' "$KEYS" || die "$KEYS has no SCREENSCRAPER_DEV_LOGIN"
 grep -qE '^SCREENSCRAPER_SOFTNAME=.+' "$KEYS" || die "$KEYS has no SCREENSCRAPER_SOFTNAME"
