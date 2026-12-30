@@ -1,4 +1,4 @@
-# GCM – Game Content Manager for Batocera (4.5)
+# GCM – Game Content Manager for Batocera (5.0)
 
 GCM adds a **Game Content Manager** to Batocera's game menu (Advanced Game Options) and main menu. It finds,
 verifies, installs, enables and uninstalls **updates and DLC** for each game, from your internal
@@ -11,7 +11,7 @@ storage and external drives, without touching your original files.
 | | |
 |---|---|
 | Batocera | **44** stable, x86_64 (Xorg) and x86-64-v3 (Wayland/LabWC) |
-| Nintendo Switch | Ryujinx, Citron, and emulators sharing Citron's storage such as Eden (updates and DLC) |
+| Nintendo Switch | Ryujinx, Citron, and emulators sharing their storage such as Eden and Emuendo (updates and DLC) |
 | Nintendo Switch 2 | Lichii (updates and DLC for NUP games) |
 | PlayStation 4 | shadPS4 (updates and DLC) |
 | Other systems | RPCS3, Cemu, Vita3K and others: update management (varies by system) |
@@ -26,13 +26,23 @@ storage and external drives, without touching your original files.
 - **Copy to GCM** keeps a GCM-managed copy of a Switch update or DLC (optional; Switch registers in place).
 - Works with exFAT/FAT external drives (stable file identity even though those drives have no file numbers).
 
-## Changes since 4.5 (next release)
+## Changes in 5.0
+
+Release `GCM-v5.0`, for Batocera 44 stable.
+
+- **Rebuilt frontend, with ScreenScraper.** GCM's frontend is now built with Batocera's own build system from
+  Batocera 44's frontend source and patches, plus GCM's changes, and with GCM's own ScreenScraper developer
+  login. ScreenScraper is back in the scraper list (Main menu > Scraper) while GCM is running; before, GCM's
+  frontend had no ScreenScraper at all. You can still enter your own ScreenScraper account in the scraper settings
+  for your own daily quota, as on standard Batocera.
 
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
   Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
   for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and
   the GAME CONTENT MANAGER page lists it as SUPPORTED VIA RYUJINX (it was under NEEDS WORK). GCM checks the sharing on
   disk first: Emuendo's launcher, or its games' lists being links to Ryujinx's.
+- How the frontend is built: [emulationstation/BUILD.md](emulationstation/BUILD.md) and
+  [tools/build-frontend.sh](tools/build-frontend.sh).
 
 ## Changes in 4.5
 
@@ -161,14 +171,14 @@ Release `GCM-v3.6-preview-3` (5.4 MB). Tested on the Batocera v44 beta of Nov 16
 
 ## Install
 
-Download `gcm-v4.5-batocera44-x86_64.zip` from this repository's
+Download `gcm-v5.0-batocera44-x86_64.zip` from this repository's
 [Releases](https://github.com/klova5/Game-Content-Manager-GCM-for-Batocera/releases), copy it to
 `/userdata/system` on the Batocera device, then from Batocera's terminal (or an SSH session on the device):
 
 ```bash
 cd /userdata/system
-unzip gcm-v4.5-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v4.5-batocera44-x86_64.zip .
-cd gcm-v4.5
+unzip gcm-v5.0-batocera44-x86_64.zip      # or: python3 -m zipfile -e gcm-v5.0-batocera44-x86_64.zip .
+cd gcm-v5.0
 bash install.sh --check     # only checks the device; writes nothing
 bash install.sh --start     # installs and switches to GCM (and at every boot)
 ```
