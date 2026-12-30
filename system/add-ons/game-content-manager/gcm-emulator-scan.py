@@ -65,7 +65,10 @@ def emuendo_shares():
 SHARES_LISTS = {"emuendo": ("ryujinx", emuendo_shares, "userdata/system/configs/emuendo/Ryujinx/Config.json")}
 # Where each backend reads and writes: a new emulator is only enabled if its files are these files.
 BACKEND_PATHS = {
-    "yuzu": ["system/configs/yuzu/qt-config.ini"],
+    # GCM's Citron backend works on the first of these that exists: Citron's (or the old Switch pack's) settings,
+    # else Eden's (the Switch add-on from the SBUA moved them from configs/yuzu to configs/eden)
+    "yuzu": [next((c for c in ("system/configs/yuzu/qt-config.ini", "system/configs/eden/qt-config.ini")
+                   if (U / c).is_file()), "system/configs/yuzu/qt-config.ini")],
     "ryujinx": ["system/configs/Ryujinx"],
     "shadps4": ["system/configs/shadps4/user/config.toml"],
     "rpcs3": ["system/configs/rpcs3/vfs.yml", "saves/ps3/rpcs3"],

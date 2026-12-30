@@ -23,7 +23,7 @@ def coverage_module():
 
 def capture(coverage):
     config = coverage.QSettings(
-        "/userdata/system/configs/yuzu/qt-config.ini",
+        str(Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))),
         coverage.QSettings.IniFormat)
     config.setFallbacksEnabled(False)
     config.setIniCodec("UTF-8")
@@ -60,7 +60,7 @@ def boot():
 
 def refresh():
     coverage = coverage_module()
-    config_path = Path("/userdata/system/configs/yuzu/qt-config.ini")
+    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
     with (ROOT / "configuration-commit.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         before_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()

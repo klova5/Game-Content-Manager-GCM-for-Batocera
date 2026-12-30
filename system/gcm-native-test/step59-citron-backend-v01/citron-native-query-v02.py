@@ -63,7 +63,7 @@ def query(rom):
         if identity(item["path"]) != item["stat_identity"]:
             raise ValueError("NAND content changed; verification required")
 
-    config_path = Path("/userdata/system/configs/yuzu/qt-config.ini")
+    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
     before = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)
@@ -132,7 +132,7 @@ def query_dlc(rom):
         if identity(item["metadata_path"]) != item["stat_identity"]:
             raise ValueError("NAND metadata changed; catalog refresh required")
 
-    config_path = Path("/userdata/system/configs/yuzu/qt-config.ini")
+    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
     before = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)

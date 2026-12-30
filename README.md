@@ -11,7 +11,7 @@ storage and external drives, without touching your original files.
 | | |
 |---|---|
 | Batocera | **44** stable, x86_64 (Xorg) and x86-64-v3 (Wayland/LabWC) |
-| Nintendo Switch | Ryujinx, Citron, and emulators sharing their storage such as Eden and Emuendo (updates and DLC) |
+| Nintendo Switch | Eden, Ryujinx and Citron, and Emuendo (updates and DLC) |
 | Nintendo Switch 2 | Lichii (updates and DLC for NUP games) |
 | PlayStation 4 | shadPS4 (updates and DLC) |
 | Other systems | RPCS3, Cemu, Vita3K and others: update management (varies by system) |
@@ -36,6 +36,11 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   frontend had no ScreenScraper at all. You can still enter your own ScreenScraper account in the scraper settings
   for your own daily quota, as on standard Batocera.
 
+- **Eden with the new Switch add-on.** The Switch add-on (now from the SBUA) moved Eden's settings from
+  `configs/yuzu` to `configs/eden` and its NAND to `/userdata/saves/switch/eden`, and no longer includes Citron, so
+  GCM listed Eden as NEEDS WORK and offered nothing for Eden games. GCM's Citron backend now works on Eden's
+  settings when there is no Citron, and Eden games get the Game Content Manager again (SUPPORTED VIA CITRON).
+  Ryujinx needed no change.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
   Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
   for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and

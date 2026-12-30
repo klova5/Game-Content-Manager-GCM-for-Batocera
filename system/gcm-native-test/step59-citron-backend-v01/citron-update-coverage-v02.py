@@ -101,7 +101,7 @@ def check(application_id, progress=False):
     spec.loader.exec_module(module)
     parser, reader = module.dependencies()
 
-    config_path = Path("/userdata/system/configs/yuzu/qt-config.ini")
+    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
     config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)

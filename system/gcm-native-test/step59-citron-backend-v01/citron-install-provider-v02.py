@@ -66,7 +66,7 @@ def physical_status(shared, candidate):
         "35ca963cd6326d486de4e610773c080892c8246e3836f84d0c849457b6abab60")
     parser, reader = packages.dependencies()
     from PyQt5.QtCore import QSettings
-    config_path = Path("/userdata/system/configs/yuzu/qt-config.ini")
+    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
     config_hash = shared.sha(config_path)
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)

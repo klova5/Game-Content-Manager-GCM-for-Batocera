@@ -116,5 +116,28 @@ with tempfile.TemporaryDirectory() as t:
     before = (u / "add-ons/game-content-manager/emulator-registry.json").read_text()
     out = subprocess.run([sys.executable, "-B", str(SCAN), "--dry-run"], capture_output=True, text=True, env=env)
     check("--dry-run writes nothing", "DRY RUN" in out.stdout and (u / "add-ons/game-content-manager/emulator-registry.json").read_text() == before)
+# The Switch add-on from the SBUA: Eden's settings moved from configs/yuzu to configs/eden; no Citron
+with tempfile.TemporaryDirectory() as t:
+    r = Path(t); u = r / "userdata/system"
+    (r / "usr/share/emulationstation").mkdir(parents=True)
+    (u / "configs/emulationstation").mkdir(parents=True)
+    (u / "configs/emulationstation/es_systems_switch.cfg").write_text("<systemList>%s</systemList>" % system("switch",
+        ("eden-emu", ["eden-emu"]), ("ryujinx-emu", ["ryujinx-emu"])))
+    eden = u / "configs/eden"; eden.mkdir(parents=True)
+    (eden / "qt-config.ini").write_text("[Data%20Storage]\nnand_directory=/userdata/saves/switch/eden/nand\n[UI]\n"
+                                        "Paths\\external_content_dirs\\size=1\n")
+    env = dict(os.environ, GCM_SCAN_ROOT=str(r))
+    subprocess.run([sys.executable, "-B", str(SCAN)], capture_output=True, text=True, env=env)
+    st = {(e["system"], e["emulator"]): e for e in json.loads((u / "add-ons/game-content-manager/emulator-registry.json").read_text())["emulators"]}
+    e = st[("switch", "eden-emu")]
+    check("SBUA Switch add-on: Eden in configs/eden (no Citron) is compatible, routed as citron-emu",
+          e["status"] == "compatible" and e["route_as"] == "citron-emu" and e["config"] == "userdata/system/configs/eden/qt-config.ini")
+    check("SBUA Switch add-on: Ryujinx is built-in", st[("switch", "ryujinx-emu")]["status"] == "built-in")
+    # a real Citron in configs/yuzu as well: the backend works on Citron's, so a separate Eden is not enabled
+    (u / "configs/yuzu").mkdir(); (u / "configs/yuzu/qt-config.ini").write_text((eden / "qt-config.ini").read_text())
+    subprocess.run([sys.executable, "-B", str(SCAN)], capture_output=True, text=True, env=env)
+    st = {(e["system"], e["emulator"]): e for e in json.loads((u / "add-ons/game-content-manager/emulator-registry.json").read_text())["emulators"]}
+    check("with Citron's own settings too, a separate Eden is found but not enabled",
+          st[("switch", "eden-emu")]["status"] == "compatible-own-storage")
 print("ALL SCANNER FIXTURES PASS" if not fails else "FAILED: %s" % fails)
 sys.exit(1 if fails else 0)

@@ -57,7 +57,7 @@ def bind_backup_drive(media=Path('/media'), target=SWITCH_UPDATE, run=None, moun
     return None
 
 
-CITRON_CONFIG = Path('/userdata/system/configs/yuzu/qt-config.ini')
+CITRON_CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
 
 
 def ensure_content_folders(config=CITRON_CONFIG, home=Path('/userdata')):

@@ -8,7 +8,7 @@ import json
 import os
 
 ROOT = Path(__file__).resolve().parent
-CONFIG = Path("/userdata/system/configs/yuzu/qt-config.ini")
+CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
 PUBLICATION_ROOT = Path("/userdata/system/game-content/citron-registered")
 
 def load(name, expected):

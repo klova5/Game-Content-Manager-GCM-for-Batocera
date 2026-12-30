@@ -13,7 +13,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
-CONFIG = Path("/userdata/system/configs/yuzu/qt-config.ini")
+CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()

@@ -13,7 +13,7 @@ from PyQt5.QtCore import QSettings
 
 ROOT = Path(__file__).resolve().parent
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
-CONFIG = Path("/userdata/system/configs/yuzu/qt-config.ini")
+CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
 STORE = ROOT / "state/citron-metadata-catalog.json"
 
 def identity(path):
