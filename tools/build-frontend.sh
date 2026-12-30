@@ -69,6 +69,8 @@ $CMAKE -S $W/src -B $W/build -DCMAKE_TOOLCHAIN_FILE=/x86_64/host/share/buildroot
   -DBATOCERA=ON -DGL=ON -DDISABLE_KODI=OFF -DENABLE_PULSE=ON -DENABLE_TTS=ON -DENABLE_FILEMANAGER=ON \
   -DSCREENSCRAPER_DEV_LOGIN="$L" -DSCREENSCRAPER_SOFTNAME="$S" > $W/cmake.log
 $CMAKE --build $W/build -j"$(nproc)"
+# ES's CMakeLists puts the program in the source folder, not the build folder
+cp $W/src/emulationstation $W/build/emulationstation
 STRIP=$(ls /x86_64/host/bin/*-linux-gnu-strip | head -1)
 $STRIP --strip-debug $W/build/emulationstation
 EOF
