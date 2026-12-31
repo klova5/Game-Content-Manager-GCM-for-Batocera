@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 ROOT=Path(__file__).resolve().parent.parent
 JOB_NAME='beta-shared-dlc-jobs-v03/gcm-shared-dlc-action-job-v02.py'
-JOB_SHA256='a220f69fd885ff0e88dde6c45efa8d5d8342bebf6d57dab70b1a9d4bd4f87892'
+JOB_SHA256='d4c1b929c437f771777cdc1149dad248bea607d6db5d5d419d91bbeb364f37da'
 
 def dependency():
     path=ROOT/JOB_NAME

@@ -187,7 +187,9 @@ def install(rom, token, content_type, confirmed=False):
             raise ValueError("Native state changed before registration")
 
         snapshot = json.loads(integrity.STORE.read_text())
-        roms = sorted(set(snapshot["games"]) | {str(canonical_rom)})
+        # GCM 5.0: a game deleted or renamed since it was recorded is left out; refresh() would stop on it
+        # and abort every Ryujinx install (and its rollback) with "No such file or directory"
+        roms = sorted({item for item in snapshot["games"] if Path(item).is_file()} | {str(canonical_rom)})
 
         def refresh_inventory():
             # refresh() replaces the combined snapshot: retain every known game.

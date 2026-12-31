@@ -63,6 +63,9 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   Selecting a folder asks SCAN FOLDER (that folder and the folders in it) or BROWSE FOLDER; selecting a file asks
   "Scan this file?". What it finds is added to the earlier scan results; if the file or folder holds nothing for
   this game, GCM says why (for example, which game a package is for). B goes back one folder.
+- **Ryujinx, Ryujinx-canary, Kenji-NX and Emuendo installs no longer fail after a Switch game is deleted or renamed.**
+  Before registering an update or DLC, GCM re-checks every game it has recorded; a game whose file had gone made that
+  check, the install and its undo stop with "No such file or directory" (shown as "Inspect Ryujinx registration").
 - **No more duplicate scan buttons:** the update and DLC pages of PS3, Wii U, PS Vita, Xbox 360, 3DS and the other
   consoles with their own scan showed SCAN SYSTEM and SCAN STATUS twice since 4.1; they show them once again.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own

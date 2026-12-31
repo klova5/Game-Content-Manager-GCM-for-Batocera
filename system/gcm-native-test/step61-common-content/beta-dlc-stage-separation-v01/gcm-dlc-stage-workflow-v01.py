@@ -3,7 +3,7 @@ import argparse,base64,contextlib,fcntl,hashlib,importlib.util,io,json,os,re,sys
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content');SWITCH=COMMON.parent/'step60-shared-switch'
 STORE=COMMON/'state/dlc-identity-admission-v01.json';LOCK=STORE.with_suffix('.lock');SCHEMA='GCM_DLC_IDENTITY_ADMISSION_V1'
-PINS={'base':(SWITCH/'gcm-switch-base-identity-measured-v01.py','6e57796ac7955c5dc9b31e32c7f940dfd40c47a9ce4c0853f2167a21dbd613de'),'metadata':(COMMON.parent/'v34-development/v35-native-development/gcm-v35-nsp-identity-measured-v01.py','d480e9ac718ab634ef1335f208f0cc885038229d7f702540ec62eedb8cf8f666'),'install':(COMMON/'beta-shared-dlc-jobs-v02/gcm-shared-dlc-workflow-v02.py','0ab9dceeba6268e7af2352f25915b43b41bc39e1a136c52476a018a85ca4c162')}
+PINS={'base':(SWITCH/'gcm-switch-base-identity-measured-v01.py','6e57796ac7955c5dc9b31e32c7f940dfd40c47a9ce4c0853f2167a21dbd613de'),'metadata':(COMMON.parent/'v34-development/v35-native-development/gcm-v35-nsp-identity-measured-v01.py','d480e9ac718ab634ef1335f208f0cc885038229d7f702540ec62eedb8cf8f666'),'install':(COMMON/'beta-shared-dlc-jobs-v02/gcm-shared-dlc-workflow-v02.py','864dae002d83819038d680f4ef1aac20be6dcdc4ce3c3f342f53ebb5d7587b23')}
 def safe(p):
  p=Path(p)
  if any(q.is_symlink() for q in (p,*p.parents)):raise ValueError('Unsafe DLC identity path')

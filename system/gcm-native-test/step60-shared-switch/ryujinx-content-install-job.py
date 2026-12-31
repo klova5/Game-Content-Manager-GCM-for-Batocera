@@ -102,7 +102,7 @@ def emit(job):
 
 
 def invoke_installer(action, rom, token, confirm=False, timeout=90):
-    expected = "a48724f7b6052fe7fa6be9bc96562cd08e11870c93d8fd7fe9dad84d9719fa9a"
+    expected = "e55c634d4904380e82a7abe563908557a864a34afe5abe015e42a28912e2bec6"
     if INSTALLER.is_symlink() or hashlib.sha256(INSTALLER.read_bytes()).hexdigest() != expected:
         raise ValueError("Global worker provider changed")
     args = [sys.executable, "-B", str(INSTALLER), action,
