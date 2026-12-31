@@ -50,11 +50,17 @@ def report(m,d,phase,done=0,total=0):
 def cancelled(m,d):
  if m.read(location(m,d['job_id'])).get('cancel_requested'):raise InterruptedError('Scan cancelled; previous index retained')
 
-def scan_roots(m,e,mode):
+def selected_drives(tokens):
+ """GCM 5.0: drives picked for DEEP SCAN (tokens drive:<hex path>); None = no choice made (all drives)."""
+ picked={bytes.fromhex(t[6:]).decode('utf-8') for t in tokens or [] if t.startswith('drive:')}
+ return picked or None
+
+def scan_roots(m,e,mode,drives=None):
  n=m.native();n.COMMON=m.COMMON;n.SYSTEM=m.SYSTEM
  n.SYSTEM_ALIASES.update({'xenia':('xbox360','xenia'),'azahar':('3ds','azahar','citra'),'dolphin':('wii','dolphin'),'ppsspp':('psp','ppsspp')})
  roots=n.mounted_storage();result=[]
  for root in roots:
+  if mode=='deep' and drives is not None and str(root) not in drives:continue
   for p in (n.fast_roots_for_mount(root,e) if mode=='fast' else [root]):
    if p not in result:result.append(p)
  return result
@@ -80,7 +86,7 @@ def scan(m,d):
  modes=('fast','deep') if d['operation']=='scan-both' else (d['operation'][5:],)
  if not w.profile_module().CAPABILITIES[e]['update']:modes=()
  for mode in modes:
-  for top in scan_roots(m,e,mode):
+  for top in scan_roots(m,e,mode,selected_drives(d.get('tokens'))):
    m.safe(top);report(m,d,mode.upper()+' SCAN '+str(top));cancelled(m,d)
    def problem(exc):warnings.append(str(exc)[:200])
    for directory,dirs,files in os.walk(top,followlinks=False,onerror=problem):

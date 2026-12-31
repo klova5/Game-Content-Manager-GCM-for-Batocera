@@ -236,6 +236,29 @@ def mounted_drives():
     return drives
 
 
+def drive_rows(paths):
+    """GCM 5.0: the drives DEEP SCAN can be limited to: DRIVE<TAB>hex(path)<TAB>shown name."""
+    import shutil as _sh
+    dev={}
+    try:
+        for line in open('/proc/self/mounts'):
+            f=line.split()
+            if len(f)>1:dev[f[1].replace('\\040',' ')]=f[0]
+    except OSError:pass
+    label={}
+    try:
+        for e in os.scandir('/dev/disk/by-label'):label[os.path.realpath(e.path)]=e.name.replace('\\x20',' ')
+    except OSError:pass
+    rows=[]
+    for p in paths:
+        p=str(p);name=label.get(os.path.realpath(dev.get(p,'')),'')
+        try:u=_sh.disk_usage(p);size='%.0f GB free of %.0f GB'%(u.free/1e9,u.total/1e9)
+        except OSError:size=''
+        shown=p+('  ('+name+')' if name else '')+('  '+size if size else '')
+        rows.append('DRIVE\t'+p.encode('utf-8').hex()+'\t'+''.join(c if ord(c)>=32 else ' ' for c in shown))
+    return rows
+
+
 def fast_roots(drive):
     out = []
     for rel in ("roms/switch2", "roms/switch2_update", "roms/switch2_dlc", "batocera-roms/switch2", "switch2",
@@ -300,8 +323,12 @@ def scan(d):
     found, budget = {}, [0]
     cancelled = lambda: read(job_path(d["job_id"])).get("cancel_requested")
     game_path = Path(s["file"]).resolve()
+    # GCM 5.0: DEEP SCAN covers only the drives picked for it (tokens drive:<hex path>); none picked = all
+    picked = {bytes.fromhex(t[6:]).decode("utf-8") for t in d.get("tokens") or [] if t.startswith("drive:")}
     for m in modes:
         for drive in mounted_drives():
+            if m == "deep" and picked and str(drive) not in picked:
+                continue
             tops = fast_roots(drive) if m == "fast" else [drive]
             for top in tops:
                 if cancelled():
@@ -764,12 +791,16 @@ def menu(args):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("action", nargs="?", choices=("start", "status", "worker", "cancel", "capabilities"))
+    p.add_argument("action", nargs="?", choices=("start", "status", "worker", "cancel", "capabilities", "drives"))
     p.add_argument("--rom"); p.add_argument("--emulator"); p.add_argument("--type", choices=("update", "dlc"), default="update")
     p.add_argument("--mode"); p.add_argument("--operation", choices=OPS + ("scan",)); p.add_argument("--tokens", default=""); p.add_argument("--token", default="")
     p.add_argument("--action", dest="menu_action"); p.add_argument("--job-id"); p.add_argument("--confirm", action="store_true")
     p.add_argument("--wire", default="BATCH", choices=("BATCH", "ACTION", "INSTALL"))
     args = p.parse_args()
+    if args.action == "drives":
+        # GCM 5.0: the drives DEEP SCAN can be limited to (same list and format as the PS3/Wii U/Vita scan)
+        print("\n".join(drive_rows(mounted_drives())))
+        return 0
     if args.action == "worker":
         return worker(args.job_id)
     if args.mode:

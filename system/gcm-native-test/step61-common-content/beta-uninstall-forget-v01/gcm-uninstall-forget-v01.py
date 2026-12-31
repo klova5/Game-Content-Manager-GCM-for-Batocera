@@ -12,8 +12,8 @@ import argparse, hashlib, importlib.util, json, os, sys, time
 from pathlib import Path
 
 COMMON = Path(os.environ.get('GCM_COMMON', '/userdata/system/gcm-native-test/step61-common-content'))
-TOOLS = {'managed': ('beta-managed-delete-v01/gcm-managed-delete-v01.py', os.environ.get('GCM_MANAGED_SHA', '15a619bf765236c3b4fbe6a60e2a928dd5a505deaf289e9db543fd1bd134ab5f')),
-         'bridge': ('beta-dlc-stage-separation-v04/delete-bridge.py', os.environ.get('GCM_BRIDGE_SHA', '2c9ef305bfc7786b4b8ac8486b215e6416aefd3a2f1e7dfda144b6631d148b47')),
+TOOLS = {'managed': ('beta-managed-delete-v01/gcm-managed-delete-v01.py', os.environ.get('GCM_MANAGED_SHA', 'fff2f124662f0bf437f4026c95cdd308a19d88af72a4057ecfc92cdfee2b009f')),
+         'bridge': ('beta-dlc-stage-separation-v04/delete-bridge.py', os.environ.get('GCM_BRIDGE_SHA', '1cbdd9b04197d631a440734252b5d898e83b8bed6ab560bd7d7f9fc7da01ba82')),
          'inplace': ('beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py', os.environ.get('GCM_INPLACE_SHA', '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209'))}
 STATE = COMMON / 'state/uninstall-forget'
 SWITCH = ('ryujinx', 'citron-emu', 'citron')

@@ -213,6 +213,7 @@ def fast_roots_for_mount(mount_path, system):
     for alias in aliases:
         for rel in (
             Path("roms") / alias,
+            Path("batocera-roms") / alias,  # GCM 5.0: ROM folders kept on another drive (as GCM's inspector knows them)
             Path("emulators") / "roms" / alias,
             Path("emulators") / alias,
             Path("games") / alias,
@@ -270,11 +271,39 @@ def fast_roots_for_mount(mount_path, system):
 def scan_roots(s):
  return mounted_storage()
 
-def scan_plan(s,operation,roots):
+def drive_rows(paths):
+ """GCM 5.0: the drives DEEP SCAN can be limited to: DRIVE<TAB>hex(path)<TAB>shown name."""
+ import shutil as _sh
+ dev={}
+ try:
+  for line in open('/proc/self/mounts'):
+   f=line.split()
+   if len(f)>1:dev[f[1].replace('\\040',' ')]=f[0]
+ except OSError:pass
+ label={}
+ try:
+  for e in os.scandir('/dev/disk/by-label'):label[os.path.realpath(e.path)]=e.name.replace('\\x20',' ')
+ except OSError:pass
+ rows=[]
+ for p in paths:
+  p=str(p);name=label.get(os.path.realpath(dev.get(p,'')),'')
+  try:u=_sh.disk_usage(p);size='%.0f GB free of %.0f GB'%(u.free/1e9,u.total/1e9)
+  except OSError:size=''
+  shown=p+('  ('+name+')' if name else '')+('  '+size if size else '')
+  rows.append('DRIVE\t'+p.encode('utf-8').hex()+'\t'+''.join(c if ord(c)>=32 else ' ' for c in shown))
+ return rows
+
+def selected_drives(tokens):
+ """GCM 5.0: drives picked for DEEP SCAN (tokens drive:<hex path>); None = no choice made (all drives)."""
+ picked={bytes.fromhex(t[6:]).decode('utf-8') for t in tokens or [] if t.startswith('drive:')}
+ return picked or None
+
+def scan_plan(s,operation,roots,drives=None):
  modes=('fast','deep') if operation=='scan-both' else (operation[5:],)
  for mode in modes:
   chosen=[]
   for mount in roots:
+   if mode=='deep' and drives is not None and str(mount) not in drives:continue
    for p in (fast_roots_for_mount(mount,s['emulator']) if mode=='fast' else [mount]):
     if p not in chosen:chosen.append(p)
   for p in chosen:yield mode,p
@@ -307,7 +336,7 @@ def scan(d):
  original_identity=p.inventory.identity
  p.inventory.identity=lambda rom,emulator,system_root: base_identity if str(rom)==s['rom'] and emulator==s['emulator'] else original_identity(rom,emulator,system_root)
  def problem(error):partial.append(str(error)[:240])
- for mode,top in scan_plan(s,d['operation'],roots):
+ for mode,top in scan_plan(s,d['operation'],roots,selected_drives(d.get('tokens'))):
   if not top.exists():continue
   p.worker.safe(top)
   warnings_before=len(partial)
@@ -497,12 +526,13 @@ def menu(args):
  else:raise ValueError('Unsupported native folder menu operation')
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('action',nargs='?',choices=('start','status','worker','cancel','capabilities'))
+ p=argparse.ArgumentParser();p.add_argument('action',nargs='?',choices=('start','status','worker','cancel','capabilities','drives'))
  p.add_argument('--rom');p.add_argument('--emulator');p.add_argument('--type',choices=('update','dlc'),default='update')
  p.add_argument('--mode');p.add_argument('--operation',choices=OPS+('scan',));p.add_argument('--tokens',default='');p.add_argument('--token',default='')
  p.add_argument('--action',dest='menu_action');p.add_argument('--job-id');p.add_argument('--confirm',action='store_true');p.add_argument('--wire',default='BATCH',choices=('BATCH','ACTION','INSTALL'))
  args=p.parse_args()
  if args.action=='worker':return worker(args.job_id)
+ if args.action=='drives':print('\n'.join(drive_rows(mounted_storage())));return
  if args.mode:
   args.action=args.menu_action;menu(args);return
  if args.action=='capabilities':print('CAPABILITY\tUNINSTALL_DLC\t'+str(int(args.emulator in ('cemu','vita3k'))));return

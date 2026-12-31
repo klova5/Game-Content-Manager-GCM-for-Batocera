@@ -83,6 +83,29 @@ def group_exists(data):
         return False
 
 
+def drive_rows(paths):
+    """GCM 5.0: the drives DEEP SCAN can be limited to: DRIVE<TAB>hex(path)<TAB>shown name."""
+    import shutil as _sh
+    dev={}
+    try:
+     for line in open('/proc/self/mounts'):
+      f=line.split()
+      if len(f)>1:dev[f[1].replace('\\040',' ')]=f[0]
+    except OSError:pass
+    label={}
+    try:
+     for e in os.scandir('/dev/disk/by-label'):label[os.path.realpath(e.path)]=e.name.replace('\\x20',' ')
+    except OSError:pass
+    rows=[]
+    for p in paths:
+     p=str(p);name=label.get(os.path.realpath(dev.get(p,'')),'')
+     try:u=_sh.disk_usage(p);size='%.0f GB free of %.0f GB'%(u.free/1e9,u.total/1e9)
+     except OSError:size=''
+     shown=p+('  ('+name+')' if name else '')+('  '+size if size else '')
+     rows.append('DRIVE\t'+p.encode('utf-8').hex()+'\t'+''.join(c if ord(c)>=32 else ' ' for c in shown))
+    return rows
+
+
 def backend():
     spec = importlib.util.spec_from_file_location(
         "gcm_v35_scan_backend", BACKEND
@@ -277,9 +300,11 @@ def show():
     print("OK\t" + "\n".join(lines))
 
 
-def start(mode):
+def start(mode, drives=None):
     if mode not in MODES:
         raise ValueError("Choose fast, deep, or both")
+    # GCM 5.0: DEEP SCAN only on the drives picked for it (hex paths); none given = every drive
+    drives = sorted({bytes.fromhex(d).decode("utf-8") for d in (drives or "").split(",") if d}) or None
 
     with CONTROL_LOCK.open("a+") as control:
         fcntl.flock(control, fcntl.LOCK_EX)
@@ -304,6 +329,7 @@ def start(mode):
                 "state": "starting",
                 "phase": "STARTING",
                 "mode": mode,
+                "drives": drives,
                 "boot_id": BOOT_ID,
                 "started": time.time(),
                 "pid": 0,
@@ -632,9 +658,19 @@ def worker(mode, job_id):
 
                 gcm._deep_find_command = all_roots
 
-            result = gcm.deep_index(
-                "switch", force=True
-            )
+            picked = data.get("drives")
+            if picked:
+                every = gcm.fast_scan_roots
+                gcm.fast_scan_roots = lambda system: [
+                    row for row in every(system) if str(row["path"]) in picked
+                ]
+            try:
+                result = gcm.deep_index(
+                    "switch", force=True
+                )
+            finally:
+                if picked:
+                    gcm.fast_scan_roots = every
 
             if not result.get("started"):
                 raise RuntimeError(
@@ -727,8 +763,10 @@ if __name__ == "__main__":
 
         if action == "status":
             show()
-        elif action == "start" and len(sys.argv) == 3:
-            sys.exit(start(sys.argv[2]))
+        elif action == "start" and len(sys.argv) in (3, 4):
+            sys.exit(start(sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else None))
+        elif action == "drives":
+            print("\n".join(drive_rows(row["path"] for row in backend().fast_scan_roots("switch"))))
         elif action == "cancel":
             sys.exit(cancel())
         elif action == "_watch_cancel" and len(sys.argv) == 3:

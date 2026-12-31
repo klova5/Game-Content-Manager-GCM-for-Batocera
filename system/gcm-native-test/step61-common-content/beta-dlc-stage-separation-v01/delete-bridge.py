@@ -2,9 +2,9 @@
 import argparse,contextlib,fcntl,hashlib,importlib.util,json,os,re,stat,subprocess,sys,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='d66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660'
-MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'd66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660', 'step61-common-content/beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9'}
-ACTIVATION_SHA='06c214b681b184abaefdd449da73688cc898fac98bbee54756796497303016a3'
+WORKFLOW_SHA='8531e6e4577775c0c4c6e78ae4d6294900a1afdcc65b22972f24f87137f24d3b'
+MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': '8531e6e4577775c0c4c6e78ae4d6294900a1afdcc65b22972f24f87137f24d3b', 'step61-common-content/beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9'}
+ACTIVATION_SHA='0213310845e057efa010a24dfadf72b4e789d26a00b7537c8b36225757212d48'
 def dlc_identity():
  p=COMMON/'beta-dlc-stage-separation-v01/gcm-dlc-stage-workflow-v01.py'
  if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='4b2890f96599155f71a3dbe31eb71577b69de44bfe708ca0d8b855599fc0f82d':raise ValueError('DLC identity delete bridge changed')

@@ -1602,11 +1602,16 @@ private:
 static std::string gcmV35ScanCommand(
     const std::string& action)
 {
+    const bool pickedDrives =
+        (action.rfind("start deep ", 0) == 0 || action.rfind("start both ", 0) == 0) &&
+        action.size() > 11 &&
+        action.find_first_not_of("0123456789abcdef,", 11) == std::string::npos;
     if (action != "status" &&
         action != "cancel" &&
         action != "start fast" &&
         action != "start deep" &&
-        action != "start both")
+        action != "start both" &&
+        !pickedDrives)
     {
         return "ERROR\tINVALID SCAN ACTION";
     }
@@ -1683,6 +1688,61 @@ static void gcmV35ShowScanResponse(
 }
 
 // GCM v3.5: scan selector and dynamic cancellation control.
+// GCM 5.0: DEEP SCAN asks which drives to search. Every mounted drive is a toggle; only the drives that are on are
+// searched, so the whole system is searched only when every drive is on. listCommand prints
+// DRIVE<TAB>hex(path)<TAB>shown name; onStart gets the picked drives as comma-separated hex paths.
+static void gcmV50PickScanDrives(Window* window, const std::string& listCommand,
+    const std::function<void(const std::string&)>& onStart)
+{
+    const auto output = gcmV35RunTool(listCommand);
+    auto picker = new GuiSettings(window, _("DEEP SCAN: DRIVES"));
+    auto controls = std::make_shared<std::vector<std::shared_ptr<GcmV31ConfirmSwitch>>>();
+    auto drives = std::make_shared<std::vector<std::string>>();
+    auto master = std::make_shared<GcmV31ConfirmSwitch>(window);
+    master->setState(false);
+    std::istringstream lines(output); std::string line;
+    while (std::getline(lines, line))
+    {
+        if (line.rfind("DRIVE\t", 0) != 0) continue;
+        const auto a = line.find('\t', 6);
+        if (a == std::string::npos) continue;
+        const auto hex = line.substr(6, a - 6);
+        if (hex.empty() || hex.find_first_not_of("0123456789abcdef") != std::string::npos) continue;
+        auto toggle = std::make_shared<GcmV31ConfirmSwitch>(window);toggle->setState(false);
+        controls->push_back(toggle);drives->push_back(hex);
+        picker->addWithLabel(line.substr(a + 1), toggle, false, [controls, master, toggle]()
+        {
+            toggle->setState(!toggle->getState());bool all = !controls->empty();
+            for (const auto& item : *controls) if (!item->getState()) all = false;
+            master->setState(all);
+        });
+    }
+    if (controls->empty())
+    {
+        delete picker;
+        window->pushGui(new GuiMsgBox(window, output.rfind("ERROR\t", 0) == 0 ? gcmV61DialogText(output.substr(6))
+            : _("NO DRIVES FOUND"), _("OK")));
+        return;
+    }
+    gcmV34AddRightMaster(window, picker, master, [controls, master]()
+    {
+        const bool desired = !master->getState();
+        for (const auto& toggle : *controls) toggle->setState(desired);
+        master->setState(desired);
+    });
+    gcmV34AddRightAction(window, picker, _("START SCAN"), [window, picker, controls, drives, onStart]()
+    {
+        std::string picked;
+        for (unsigned i = 0; i < controls->size(); ++i) if ((*controls)[i]->getState())
+        { if (!picked.empty()) picked += ","; picked += (*drives)[i]; }
+        if (picked.empty())
+        { window->pushGui(new GuiMsgBox(window, _("TURN ON AT LEAST ONE DRIVE TO SEARCH"), _("OK"))); return; }
+        picker->close();
+        onStart(picked);
+    });
+    window->pushGui(picker);
+}
+
 static void gcmV34AddScanActions(
     Window* window,
     GuiSettings* page,
@@ -1759,8 +1819,8 @@ static void gcmV34AddScanActions(
             window->pushGui(new GuiMsgBox(
                 window,
                 _("SELECT SCAN TYPE\n\n"
-                  "Choose how GCM should search all "
-                  "mounted storage devices."),
+                  "FAST SCAN searches the usual game folders on every drive. "
+                  "DEEP SCAN searches all of the drives you choose next."),
                 _("FAST SCAN"),
                 [window, label]()
                 {
@@ -1775,24 +1835,36 @@ static void gcmV34AddScanActions(
                 _("DEEP SCAN"),
                 [window, label]()
                 {
-                    gcmV35ShowScanResponse(
-                        window,
-                        gcmV35ScanActive()
-                            ? "status"
-                            : "start deep"
-                    );
-                    label->refreshLabel();
+                    if (gcmV35ScanActive())
+                    {
+                        gcmV35ShowScanResponse(window, "status");
+                        label->refreshLabel();
+                        return;
+                    }
+                    gcmV50PickScanDrives(window, "python3 " + gcmV3Quote(
+                        "/userdata/system/gcm-native-test/v34-development/v35-native-development/gcm-v35-full-scan.py") + " drives",
+                        [window, label](const std::string& picked)
+                        {
+                            gcmV35ShowScanResponse(window, "start deep " + picked);
+                            label->refreshLabel();
+                        });
                 },
                 _("FAST + DEEP"),
                 [window, label]()
                 {
-                    gcmV35ShowScanResponse(
-                        window,
-                        gcmV35ScanActive()
-                            ? "status"
-                            : "start both"
-                    );
-                    label->refreshLabel();
+                    if (gcmV35ScanActive())
+                    {
+                        gcmV35ShowScanResponse(window, "status");
+                        label->refreshLabel();
+                        return;
+                    }
+                    gcmV50PickScanDrives(window, "python3 " + gcmV3Quote(
+                        "/userdata/system/gcm-native-test/v34-development/v35-native-development/gcm-v35-full-scan.py") + " drives",
+                        [window, label](const std::string& picked)
+                        {
+                            gcmV35ShowScanResponse(window, "start both " + picked);
+                            label->refreshLabel();
+                        });
                 }
             ));
         }
@@ -2688,16 +2760,28 @@ static void gcmV61AddNativeScanActions(Window* window, GuiSettings* page,
         {
             modes->addEntry(choice.second, false, [window, modes, rom, emulator, kind, label, choice]()
             {
-                const std::string type = "native:scan-" + choice.first + ":" + kind + ":";
-                const auto reply = gcmV35BatchRun(rom, emulator, "start", "", type);
-                if (gcmV35BatchField(reply, "STATUS") != "RUNNING")
+                auto begin = [window, modes, rom, emulator, kind, label, choice](const std::string& picked)
                 {
-                    window->pushGui(new GuiMsgBox(window, gcmV35FailureMessage(reply), _("OK")));
-                    return;
-                }
-                label->setContentType(type);
-                label->watch(gcmV35BatchField(reply, "ID"));
-                modes->close();
+                    // picked drives travel as tokens drive:<hex path>; the fast part ignores them
+                    std::string tokens;
+                    std::istringstream list(picked); std::string hex;
+                    while (std::getline(list, hex, ','))
+                    { if (!tokens.empty()) tokens += ","; tokens += "drive:" + hex; }
+                    const std::string type = "native:scan-" + choice.first + ":" + kind + ":" + tokens;
+                    const auto reply = gcmV35BatchRun(rom, emulator, "start", "", type);
+                    if (gcmV35BatchField(reply, "STATUS") != "RUNNING")
+                    {
+                        window->pushGui(new GuiMsgBox(window, gcmV35FailureMessage(reply), _("OK")));
+                        return;
+                    }
+                    label->setContentType(type);
+                    label->watch(gcmV35BatchField(reply, "ID"));
+                    modes->close();
+                };
+                if (choice.first == "fast") { begin(""); return; }
+                gcmV50PickScanDrives(window, "python3 -B " + gcmV3Quote(gcmV63IsExtraProvider(emulator)
+                    ? "/userdata/system/gcm-native-test/step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py"
+                    : gcmV80NativeScript(emulator)) + " drives", begin);
             });
         }
         window->pushGui(modes);

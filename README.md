@@ -55,6 +55,9 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   there (the game's own data, or an earlier update), keeping a copy of every file it replaces. Several updates
   stack in version order; UNINSTALL removes them newest first and puts back exactly what was there before. Packages
   with SDAT files are not supported yet: GCM says so, and RPCS3 (File > Install Packages) can install them.
+- **DEEP SCAN: choose the drives.** Picking DEEP SCAN (or FAST + DEEP) now lists every mounted drive with an on/off
+  switch; only the drives switched on are searched, so the whole system is searched only when every drive is on.
+  FAST SCAN is unchanged, and now also looks in `<drive>/batocera-roms/<system>` (ROM folders kept on another drive).
 - **No more duplicate scan buttons:** the update and DLC pages of PS3, Wii U, PS Vita, Xbox 360, 3DS and the other
   consoles with their own scan showed SCAN SYSTEM and SCAN STATUS twice since 4.1; they show them once again.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
