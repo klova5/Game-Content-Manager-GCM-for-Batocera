@@ -26,7 +26,7 @@ PINS = {
     str(SWITCH / "citron-content-install-job-measured-v01-space-v01.py"):
         "995a15f8fe0811aaacd0df3f9edd1155d665f2d667997502d14e338d22ef260f",
     str(SWITCH / "ryujinx-content-install-job-measured-v01-switch-routes-v01-space-v01.py"):
-        "a1ebb6361751537d800c313bd2814b10f09dd4c1d7b03e65848db5dc1026778b",
+        "6db1b128dc50220d411493e5bf8be4506480a3b5f74e1d8bf6a9474fe447fa4b",
 }
 
 

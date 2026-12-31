@@ -13,7 +13,7 @@ from pathlib import Path
 
 COMMON = Path(os.environ.get('GCM_COMMON', '/userdata/system/gcm-native-test/step61-common-content'))
 TOOLS = {'managed': ('beta-managed-delete-v01/gcm-managed-delete-v01.py', os.environ.get('GCM_MANAGED_SHA', '33c7bfcba3e19302b21f19f8bea6dc5023f313bbdc6e07af3716fb90f5c3688f')),
-         'bridge': ('beta-dlc-stage-separation-v04/delete-bridge.py', os.environ.get('GCM_BRIDGE_SHA', '13f3a8703352a73bf0375c12ccd64035359257ee0a8ed2dc8626bfb19ae257e5')),
+         'bridge': ('beta-dlc-stage-separation-v04/delete-bridge.py', os.environ.get('GCM_BRIDGE_SHA', 'fdb05535eff4afdabc6ef7f0bdeee51879af2ed68f7a098410daecb864fb83ac')),
          'inplace': ('beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py', os.environ.get('GCM_INPLACE_SHA', '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209'))}
 STATE = COMMON / 'state/uninstall-forget'
 SWITCH = ('ryujinx', 'citron-emu', 'citron')

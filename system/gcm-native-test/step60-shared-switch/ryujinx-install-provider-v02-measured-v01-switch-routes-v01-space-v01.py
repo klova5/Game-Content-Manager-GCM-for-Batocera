@@ -5,7 +5,10 @@ import contextlib
 import hashlib
 import importlib.util
 import json
+import os
 import sys
+import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -18,6 +21,44 @@ def load(name, expected):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+def refresh_one(integrity, rom):
+    """GCM 5.0: after registering, re-verify only the game being installed and keep every other game's entry
+    from its last check (their settings and file identities are still compared whenever they are used).
+    Re-verifying all of them re-read every registered update and DLC of every game on each install.
+    If the saved record is from an earlier boot (or missing), every recorded game whose file still exists is
+    refreshed, as before."""
+    real = Path(integrity.STORE)
+    try:
+        old = json.loads(real.read_text())
+    except (OSError, ValueError):
+        old = {}
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    current = (old.get("schema") == "GCM_RYUJINX_SHARED_VERIFIED_INVENTORY_V1" and old.get("boot_id") == boot)
+    if not current:
+        known = {item for item in old.get("games", {}) if Path(item).is_file()}
+        return integrity.refresh(sorted(known | {str(rom)}))
+    temporary = real.parent / (".ryujinx-integrity-one-" + uuid.uuid4().hex + ".json")
+    integrity.STORE = temporary
+    try:
+        fresh = integrity.refresh([str(rom)])
+    finally:
+        integrity.STORE = real
+        temporary.unlink(missing_ok=True)
+    if json.loads(real.read_text()) != old:
+        raise ValueError("Ryujinx integrity inventory changed while verifying this game")
+    merged = json.loads(json.dumps(fresh))
+    merged["games"] = {**{k: v for k, v in old.get("games", {}).items() if Path(k).is_file()}, **fresh["games"]}
+    fd, name = tempfile.mkstemp(prefix=".ryujinx-integrity-", dir=real.parent)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            json.dump(merged, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, real)
+    finally:
+        Path(name).unlink(missing_ok=True)
+    return merged
 
 def dependencies():
     copier = load("gcm-switch-managed-copy-measured-v01-space-v01.py",
@@ -186,14 +227,9 @@ def install(rom, token, content_type, confirmed=False):
         if integrity.validate(rom) != prepared["game"]:
             raise ValueError("Native state changed before registration")
 
-        snapshot = json.loads(integrity.STORE.read_text())
-        # GCM 5.0: a game deleted or renamed since it was recorded is left out; refresh() would stop on it
-        # and abort every Ryujinx install (and its rollback) with "No such file or directory"
-        roms = sorted({item for item in snapshot["games"] if Path(item).is_file()} | {str(canonical_rom)})
-
         def refresh_inventory():
-            # refresh() replaces the combined snapshot: retain every known game.
-            integrity.refresh(roms)
+            # GCM 5.0: only this game is re-verified; the other games' entries are kept (refresh_one)
+            refresh_one(integrity, canonical_rom)
 
         result = transaction.register(
             str(canonical_rom), Path(copied["destination"]), proof,

@@ -7,7 +7,7 @@ MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c727
 ACTIVATION_SHA='3e32b9a40e7861b7d6ae79ed1d9c50d3f82748a374546ce69583c17b92d0c22f'
 def dlc_identity():
  p=COMMON/'beta-dlc-stage-separation-v02/gcm-dlc-stage-workflow-v01.py'
- if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='a4eccd9c7e9b284d31429293f0aec61b02d5b70e0bc7fb67a56d3f486da78067':raise ValueError('DLC identity delete bridge changed')
+ if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='8b1f1969ea977700e34bb583d743718530fb13ed71cc44abdcfa7ad5304168b7':raise ValueError('DLC identity delete bridge changed')
  spec=importlib.util.spec_from_file_location('dlc_identity_delete',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
 def workflow():

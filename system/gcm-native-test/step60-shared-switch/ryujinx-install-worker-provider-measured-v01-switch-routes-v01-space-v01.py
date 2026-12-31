@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 
 def provider():
     path = ROOT / "ryujinx-install-provider-v02-measured-v01-switch-routes-v01-space-v01.py"
-    expected = "cc8b53c13cef6e912600d842a24b1cf6ec9e45d78563387854a91262a7848af1"
+    expected = "fbc3428739ee93af3611cfdfb241e2a19007e70c273cd169470876fb7322114c"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError("Global install provider changed")
     spec = importlib.util.spec_from_file_location("global_install_provider", path)
