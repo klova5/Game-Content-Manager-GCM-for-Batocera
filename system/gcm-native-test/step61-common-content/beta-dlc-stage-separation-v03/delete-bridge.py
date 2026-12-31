@@ -3,7 +3,7 @@ import argparse,contextlib,fcntl,hashlib,importlib.util,json,os,re,stat,subproce
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
 WORKFLOW_SHA='d66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660'
-MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'd66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': '2f9c1bf01577888ebe78202b365add28d66bd25760b2ce61e4ea3d154b595102'}
+MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'd66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': '4884fbfdf0efb43a9d74fbe2b13e31d9d5913689141216d7433a5018bf38edc4'}
 ACTIVATION_SHA='06c214b681b184abaefdd449da73688cc898fac98bbee54756796497303016a3'
 def dlc_identity():
  p=COMMON/'beta-dlc-stage-separation-v03/gcm-dlc-stage-workflow-v01.py'

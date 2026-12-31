@@ -49,6 +49,12 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   frontend and waits until it is running, as switching GCM off in its own Services menu does; `batocera-services
   start GCM` then brings GCM back. Before, the stop was treated as a shutdown and left a black screen until a reboot.
   A shutdown or reboot still stops GCM without starting the standard frontend.
+- **PS3 update packages (.pkg):** the PS3 update page's SCAN SYSTEM now also finds update packages for the game
+  (by its content ID and PARAM.SFO), not only unpacked update folders. GCM checks the package's own checksum, unpacks
+  it like RPCS3's package installer does, and installs it into RPCS3's `dev_hdd0/game/<game ID>` on top of what is
+  there (the game's own data, or an earlier update), keeping a copy of every file it replaces. Several updates
+  stack in version order; UNINSTALL removes them newest first and puts back exactly what was there before. Packages
+  with SDAT files are not supported yet: GCM says so, and RPCS3 (File > Install Packages) can install them.
 - **No more duplicate scan buttons:** the update and DLC pages of PS3, Wii U, PS Vita, Xbox 360, 3DS and the other
   consoles with their own scan showed SCAN SYSTEM and SCAN STATUS twice since 4.1; they show them once again.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own

@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 COMMON=ROOT.parent
 SYSTEM=Path('/userdata')
-PROVIDER_SHA='6501adec32fd2b40c7d1fbed0d1f0dc420388d35971f0d80ffda4c67eacc7f99'
+PROVIDER_SHA='3b5fbb627ec31ba690e129dfff8b807d5573fc6c1881593ebc112bc45df3841b'
 SCHEMA='GCM_NATIVE_FOLDER_JOB_V1'
 OPS=('prepare','install','apply','uninstall','enable','disable','recover','scan-fast','scan-deep','scan-both')
 
@@ -85,7 +85,7 @@ def inventory(s):
   elif state in ('ENABLED','DISABLED'):
    path=Path(b['target']) if state=='ENABLED' else Path(b['native_root'])/'.gcm-disabled-content'/r['item_id']
    if not path.exists() and r['state']=='ENABLED' and r.get('ownership_origin')=='ADOPTED_EXISTING_UPDATE':state='PREPARED'
-   elif p.worker.snapshot(path)!=r['native_snapshot']:state='ASSESSMENT_REQUIRED'
+   elif not p.intact(r):state='ASSESSMENT_REQUIRED'
   if state=='UNINSTALLED':
    if r.get('ownership_origin')!='ADOPTED_EXISTING_UPDATE':continue
    state='PREPARED'
@@ -150,13 +150,18 @@ def validate(s,operation,tokens):
   if operation!='recover' and r['state'] in ('ENABLED','DISABLED'):
    current=Path(r['binding']['target']) if r['state']=='ENABLED' else Path(r['binding']['native_root'])/'.gcm-disabled-content'/r['item_id']
    missing_adopted=operation=='install' and r['state']=='ENABLED' and r.get('ownership_origin')=='ADOPTED_EXISTING_UPDATE' and not current.exists()
-   if not missing_adopted and p.worker.snapshot(current)!=r['native_snapshot']:raise ValueError('Owned native files changed before batch')
+   if not missing_adopted and not p.intact(r):raise ValueError('Owned native files changed before batch')
   desired=operation in ('install','enable') or (operation=='apply' and ('folder:'+r['item_id']) in tokens)
-  if desired:
+  if desired and not p.overlay(r):
    target=safe(r['binding']['target'])
    if str(target) in targets:raise ValueError('Multiple selected folders claim one native destination')
    targets.add(str(target))
    if target.exists() and r['state']!='ENABLED':raise ValueError('Existing native destination preserved; version replacement is not implemented')
+ if s['emulator']=='rpcs3':
+  # GCM 5.0: PS3 updates stack in the game folder: install oldest first, remove newest first
+  newest=lambda r:(r.get('overlay') or {}).get('sequence',0)
+  if operation in ('disable','uninstall'):plans.sort(key=newest,reverse=True)
+  elif operation in ('install','enable'):plans.sort(key=lambda r:str(r['binding']['version']))
  return plans
 
 def location(job_id):
@@ -323,6 +328,20 @@ def scan(d):
    if s['emulator']=='cemu' and path.name=='meta' and 'meta.xml' in files:source=path.parent
    elif s['emulator']=='vita3k' and path.name=='sce_sys' and 'param.sfo' in files:source=path.parent
    elif s['emulator']=='rpcs3' and 'PARAM.SFO' in files:source=path
+   if s['emulator']=='rpcs3' and s['kind']=='update':
+    # GCM 5.0: PS3 update packages (.pkg) for this game
+    for name in files:
+     f=path/name
+     if not name.lower().endswith('.pkg') or str(f) in seen or f.is_symlink():continue
+     seen.add(str(f))
+     try:
+      with open(f,'rb') as h:head=h.read(0x60)
+      if head[:4]!=b'\x7fPKG' or head[0x37:0x40].decode('ascii','replace')!=base_identity['application_id']:continue
+      b=p.source(s['rom'],f,s['kind'])
+     except (ValueError,OSError,UnicodeError):continue
+     token='external:'+hashlib.sha256(json.dumps(b,sort_keys=True).encode()).hexdigest()
+     found[token]={'token':token,'source':str(f),'binding':b}
+     if len(found)>100:raise ValueError('More than 100 matching updates; previous index preserved')
    if source is not None and str(source) not in seen:
     seen.add(str(source))
     try:b=p.source(s['rom'],source,s['kind'])
