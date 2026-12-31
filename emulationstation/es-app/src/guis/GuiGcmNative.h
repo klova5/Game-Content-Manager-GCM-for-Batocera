@@ -1737,8 +1737,10 @@ static void gcmV50PickScanDrives(Window* window, const std::string& listCommand,
         { if (!picked.empty()) picked += ","; picked += (*drives)[i]; }
         if (picked.empty())
         { window->pushGui(new GuiMsgBox(window, _("TURN ON AT LEAST ONE DRIVE TO SEARCH"), _("OK"))); return; }
+        // close() deletes the picker and this handler with it: keep what is needed in locals first
+        const auto start = onStart;
         picker->close();
-        onStart(picked);
+        start(picked);
     });
     window->pushGui(picker);
 }
