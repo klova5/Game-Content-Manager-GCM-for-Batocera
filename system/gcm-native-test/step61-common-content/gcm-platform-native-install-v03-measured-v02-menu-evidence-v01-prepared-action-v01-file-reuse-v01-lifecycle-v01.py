@@ -9,15 +9,15 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01.py":
-        "0ce76b64ff2a716801472c7030fefb054a14db2eec6a53e57aee8b23d394122c",
+        "a33009a95c1ff0a637c8a200ad4498fbf00a96db0e41b583d8c04f9ed44fbef9",
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-native-copy-measured-v01.py":
-        "718a3e02eb6dac2ff6ccc4a6f7b1398e8c349a6bce94d32bf4a106cb03076368",
+        "402bc795efe5c83f8b34af22368dd466e975337bac6b34ad46fd86b47ffc42a0",
     "gcm-platform-install-job-v03-measured-v01-menu-evidence-v01.py":
-        "43fdae9653c9c1831e41cc90ff65e09759bcb2a6ed836a108cd508f069374128",
+        "a9e616360c893517d1f2e3770f52e8e554da81786ed94970944b02579b29889c",
     "gcm-ps4-install-command-measured-v01-menu-evidence-v01.py":
-        "037b104f84bb12793b8ce67d1e40c6098e4f8d576506cd6144d92f2eba9b3621",
+        "2204da471c5e588a8dc6c9949723933279d52a871cb51828b12c7ac60071d11a",
 }
 
 def load(name):

@@ -11,7 +11,7 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-content-service.py":
-        "afc5a18198527458b2ed8d991841b179c24055ed0bd1518616ad2bcadc7c195e",
+        "df8508622e52394809fdb9d31ee1181fb75b98c492e3a0018076f16ce5bc35ae",
 }
 
 def load(name):

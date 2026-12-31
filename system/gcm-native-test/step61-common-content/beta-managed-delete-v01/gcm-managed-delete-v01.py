@@ -2,9 +2,9 @@
 import argparse,contextlib,fcntl,hashlib,importlib.util,json,os,re,stat,subprocess,sys,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='dd7dedef3dd55ec6a941f96cf518acc28a2375717bdd7885bcdc5bfe6a606593'
-MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': '6f0840ec42e4e2445804df30e4f6e145f807560cb992d2894a9696db2c411a47', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'dd7dedef3dd55ec6a941f96cf518acc28a2375717bdd7885bcdc5bfe6a606593', 'step61-common-content/beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9'}
-ACTIVATION_SHA='886660e1a9605565306c5fc9e941ffe692da806b184c6945e272e0d247b56f46'
+WORKFLOW_SHA='d66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660'
+MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'd66f927da8a8aa7d28bf52606238fe9352367ff69b8a47eaacd917c9329a1660', 'step61-common-content/beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9'}
+ACTIVATION_SHA='06c214b681b184abaefdd449da73688cc898fac98bbee54756796497303016a3'
 def workflow():
  p=COMMON/'beta-global-update-v01/gcm-global-update-workflow-v01.py'
  if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!=WORKFLOW_SHA:raise ValueError('Managed-content dependency changed')
@@ -137,7 +137,7 @@ def references(m,s,raw=()):
   if path:refs.add(path)
  if s['emulator'] in ('ryujinx','citron-emu'):
   # Shared packages must also be protected when active in the other Switch emulator.
-  roots=(m.SYSTEM/'system/configs/Ryujinx/games',m.SYSTEM/'system/configs/ryujinx/games')
+  roots=(m.SYSTEM/'system/configs/Ryujinx/games',m.SYSTEM/'system/configs/ryujinx/games',m.SYSTEM/'system/configs/Ryujinx-canary/games',m.SYSTEM/'system/configs/Kenji-NX/games')
   configs=[]
   if s['emulator']=='ryujinx':configs.append(m.ryu_snapshot(s['rom'])['configuration'])
   for root in roots:
@@ -259,7 +259,7 @@ def registration_changes(m,s,chosen):
  def removed(path):return path in sources or any(Path(path)==root or root in Path(path).parents for root in roots)
  key='updates' if s['kind']=='update' else 'dlc';paths=set()
  if s['emulator']=='ryujinx':paths.add(m.ryu_snapshot(s['rom'])['configuration'][key]['path'])
- for root in (m.SYSTEM/'system/configs/Ryujinx/games',m.SYSTEM/'system/configs/ryujinx/games'):
+ for root in (m.SYSTEM/'system/configs/Ryujinx/games',m.SYSTEM/'system/configs/ryujinx/games',m.SYSTEM/'system/configs/Ryujinx-canary/games',m.SYSTEM/'system/configs/Kenji-NX/games'):
   paths.update(str(p) for p in root.glob('*/'+('updates.json' if key=='updates' else 'dlc.json')))
  changed={}
  for value in sorted(paths):

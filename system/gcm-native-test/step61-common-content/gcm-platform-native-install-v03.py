@@ -9,15 +9,15 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-dlc-install-job-v02.py":
-        "5d4815419342311308ee95eaf73ee50a249aa8a42ff06d609a081ba04c5c0c80",
+        "731432681ab4c5795fc17282b9494ff7d54a6d0f2889b0bfa4a26818fe1d93c7",
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-native-copy.py":
-        "c8ed6cad5b78d9bb16c3b6efc3ddb11b17c778a00038b5e0ded7ca90bbdb04a1",
+        "ca321ed0be8c1f9623647a7dd538ee55e1a0bf6b39c4f62e175d94bdadf65a10",
     "gcm-platform-install-job-v03.py":
-        "e66205e5d18b73534bc0ca464f9ea0417371e2910c8811c77472e28190714b83",
+        "c7aab33e95ecc1718da552a1017776bba75e236470a31216c9541c880cb25a21",
     "gcm-ps4-install-command.py":
-        "819879439d91bc94b2eea32e6d8c0a19cdc47ba91125069e9f7dcf6a578d1515",
+        "b224d9956b961b3ed456d49abe0e565b6f997ee452363a4eb9f633c7a9adf4c0",
 }
 
 def load(name):

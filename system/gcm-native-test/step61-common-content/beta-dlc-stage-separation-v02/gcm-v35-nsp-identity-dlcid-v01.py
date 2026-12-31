@@ -14,7 +14,7 @@ DEV = Path("/userdata/system/gcm-native-test/v34-development")
 WORK = DEV / "v35-native-development"
 NSTOOL = DEV / "v35-tools/build/nstool/bin/nstool"
 PARSER = Path("/userdata/system/gcm-native-test/step61-common-content/beta-dlc-stage-separation-v02/gcm-v35-internal-integrity-dlcid-v01.py")
-KEYSET = Path("/userdata/bios/switch/keys/prod.keys")
+KEYSET = next((p for p in (Path("/userdata/bios/switch/keys/prod.keys"), Path("/userdata/bios/switch/prod.keys")) if p.is_file()), Path("/userdata/bios/switch/keys/prod.keys"))
 
 MAX_ENTRIES = 4096
 MAX_DIRECTORY = 4 * 1024 * 1024

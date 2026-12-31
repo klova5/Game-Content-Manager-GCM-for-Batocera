@@ -11,9 +11,9 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-native-bridge-measured-v01-space-v01-lookup-v01.py":
-        "c46ab52944215160653a823c8349ebe65c38ca022c26f4fd9196108cd7cd9102",
+        "158a6da9ac5a654aa73527e09102eb02262f11a73c01372c31b8c69e201246d8",
     "gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py":
-        "45e805ea7560332bbde57876439d56f7e00a21d1c253aa71415e5d6c367d19e2",
+        "ac80249aeaaa2583a0a91214ceed63e1a504438d4dc556487d59799e2187d0c4",
 }
 
 _GCM_DECLARED_CODE_NAMES = {'gcm-platform-native-bridge-measured-v01-space-v01.py': 'gcm-platform-native-bridge-measured-v01-space-v01-lookup-v01.py', 'gcm-platform-native-bridge-measured-v01.py': 'gcm-platform-native-bridge-measured-v01-space-v01-lookup-v01.py', 'gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01.py': 'gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py', 'gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01.py': 'gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py'}
@@ -88,7 +88,7 @@ def component(name, expected):
 def versions(rom):
     store = component(
         "gcm-ps4-update-version-store-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py",
-        "3a01d64f8d0d814d5e5d77f9e1729104ff99d7f94c0ae128c5023beab7a34c99")
+        "73f15044437e3894c2a469a1600fd60535c5f36139afdb8d6de4f5df0dd2cdf0")
     identity = store.load("gcm-ps4-base-identity.py").identify(rom)
     title = identity["application_id"]
     directory = store.MANAGED / title / "installed-updates"
@@ -223,7 +223,7 @@ def select_update(rom, emulator, kind, token, confirm):
                 raise ValueError("Unfinished selection requires recovery assessment")
     selector = component(
         "gcm-ps4-update-selection-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py",
-        "3bfd77b2c44aa7e52ea99b193dfbe9da4a87cf9929d1be52cc4428f77929a697")
+        "97a5364be225712cec17a83327c4ab302c1f775247dac576a3e13831a9ae9465")
     selector.select(rom, matches[0])
     if selected_digest(store, identity, records) != matches[0]["package_sha256"]:
         raise ValueError("Selected update failed final verification")
@@ -238,7 +238,7 @@ def dlc_context(rom):
     ).identify(rom)
     selector = component(
         "gcm-ps4-dlc-selection-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-space-v01-lookup-v01.py",
-        "55ef2ed4a7cc6b53019c25bb716ebf2698e3d1939721d88e2e9de6c8a1bc1884")
+        "cfc2bcb736c4f40f35bbb2f56d271adca1640197ac9ca34039575836d7d33197")
     base = Path(identity["metadata_path"])
     store, title, records = selector.catalog(base)
     selector.configuration(store)

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = Path("/userdata/system/configs/shadps4/user/config.toml")
 PINS = {
     "gcm-platform-content-service-v03-measured-v01-menu-evidence-v01.py":
-        "0fc79563dca135d396b1a9c19e25193c7e85ecdfa6c65ab1497329830d2239fa",
+        "7dee4114e5e792225ea39e3a7fe272e9e3f33e0235f059c69e6f645f17cf8d01",
     "gcm-ps4-file-transaction-v02.py":
         "3001f5df3be1afaaae5e6bde45a3a7bcb418eea6dc9f38e494dd3a2218e45766",
     "gcm-sfo-metadata.py":

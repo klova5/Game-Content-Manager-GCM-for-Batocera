@@ -14,16 +14,28 @@ STORE = ROOT / "runtime-state/citron-update-inventory-snapshot.json"
 
 def coverage_module():
     path = ROOT / "citron-update-coverage-v03.py"
-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "6fc7337e87364ee5d808d3747b4033509e261dd7c54baed883103c1b04fcbb9e":
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "0f4123a7005feaf14ad1c6bc638e074c24038424f637ccb2c8d7d8507f99eeb7":
         raise ValueError("Coverage checker changed")
     spec = importlib.util.spec_from_file_location("coverage_v02", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
 def capture(coverage):
     config = coverage.QSettings(
-        str(Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))),
+        _gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"),
         coverage.QSettings.IniFormat)
     config.setFallbacksEnabled(False)
     config.setIniCodec("UTF-8")
@@ -60,7 +72,7 @@ def boot():
 
 def refresh():
     coverage = coverage_module()
-    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+    config_path = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
     with (ROOT / "configuration-commit.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         before_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()

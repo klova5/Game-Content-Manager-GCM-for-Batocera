@@ -21,7 +21,7 @@ def load(name, expected):
 
 def candidates(rom, content_type):
     engine = load("gcm-switch-content-engine-measured-v01.py",
-        "7120a24469daa2e31316235a79989060777f92701628ce3711ae2b67d9b262c4")
+        "de263058275ea5f9c9e31fe5c4a9be2a9cd8a83c22b237b013fd1e9b3b0f69df")
     store = load("gcm-switch-verification-store.py",
         "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
     result = engine.candidates(rom, content_type)

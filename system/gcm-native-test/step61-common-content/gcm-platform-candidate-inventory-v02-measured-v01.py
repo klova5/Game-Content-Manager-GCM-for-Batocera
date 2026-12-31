@@ -6,11 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-candidate-inventory-measured-v01.py":
-        "78ece636b567fa0cf576c3232bee26dbbfd1eb1ebe95df7eb52c64d6b35ec31c",
+        "8cb828aa814f9d7716afd073b9f7c2ec7d490b24d819775534cea1b095b60ba2",
     "gcm-ps3-content-relationship-measured-v01.py":
-        "76d677c8cfbf874599db32aae3d346ee43c04f4f9a5344e2bdd4f0d090833b19",
+        "161dd25fb8dd52861f24aa88383ba1ad8604e88f1097a1edb6ec51bb5f4c1cd9",
     "gcm-platform-installed-evidence-measured-v01.py":
-        "847635726ab9d25d7086092da84aac6a7fc781ce31a92fb18a18be77f91310d9",
+        "6ac86e784cc8b55e0a470f5622cb6f2d122e0f8e1b617836b2b34d86c19ca266",
 }
 
 def load(name):

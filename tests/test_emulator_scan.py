@@ -133,11 +133,12 @@ with tempfile.TemporaryDirectory() as t:
     check("SBUA Switch add-on: Eden in configs/eden (no Citron) is compatible, routed as citron-emu",
           e["status"] == "compatible" and e["route_as"] == "citron-emu" and e["config"] == "userdata/system/configs/eden/qt-config.ini")
     check("SBUA Switch add-on: Ryujinx is built-in", st[("switch", "ryujinx-emu")]["status"] == "built-in")
-    # a real Citron in configs/yuzu as well: the backend works on Citron's, so a separate Eden is not enabled
+    # the old pack's settings in configs/yuzu as well: Eden games still use Eden's own (GCM 5.0, gcm_switch_instance.py)
     (u / "configs/yuzu").mkdir(); (u / "configs/yuzu/qt-config.ini").write_text((eden / "qt-config.ini").read_text())
     subprocess.run([sys.executable, "-B", str(SCAN)], capture_output=True, text=True, env=env)
     st = {(e["system"], e["emulator"]): e for e in json.loads((u / "add-ons/game-content-manager/emulator-registry.json").read_text())["emulators"]}
-    check("with Citron's own settings too, a separate Eden is found but not enabled",
-          st[("switch", "eden-emu")]["status"] == "compatible-own-storage")
+    e = st[("switch", "eden-emu")]
+    check("with the old pack's settings too, Eden is still enabled on its own settings",
+          e["status"] == "compatible" and e["config"] == "userdata/system/configs/eden/qt-config.ini")
 print("ALL SCANNER FIXTURES PASS" if not fails else "FAILED: %s" % fails)
 sys.exit(1 if fails else 0)

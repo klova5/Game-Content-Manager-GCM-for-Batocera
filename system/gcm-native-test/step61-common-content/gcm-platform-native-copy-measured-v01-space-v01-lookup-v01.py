@@ -11,7 +11,7 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-copy-job-measured-v01-space-v01.py":
-        "fb9e887355699537a792c8e4647d13a5bb68bb51bc6110bab8dee0c7fc532068",
+        "9b86af7bbbdba9c5a640e020aca6622e2baef36b15ebcb73e4870cfcc96ddf51",
 }
 
 _GCM_DECLARED_CODE_NAMES = {'gcm-platform-copy-job-measured-v01.py': 'gcm-platform-copy-job-measured-v01-space-v01.py'}

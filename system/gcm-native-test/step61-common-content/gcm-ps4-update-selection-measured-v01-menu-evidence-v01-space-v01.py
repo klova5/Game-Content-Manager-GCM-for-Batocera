@@ -12,7 +12,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parent
-STORE_SHA = "7f6e6ac883d680cc08f851a08c382f83b73b080b4cae3c2034af155189976bcc"
+STORE_SHA = "6c1dc5c4149d27bc599bc3d0af02e10f874362f37f9d48402f7a3ffe715d6ed2"
 
 def store():
     path = ROOT / "gcm-ps4-update-version-store-measured-v01-menu-evidence-v01-space-v01.py"

@@ -52,11 +52,11 @@ def apply(args):
 
     writer = load(
         "citron-dlc-toggle.py",
-        "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf",
+        "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c",
     )
     coverage = load(
         "citron-update-coverage-v02.py",
-        "83d53e303c1c4234c2bac4ea03361e505eae17fcd6a48f8b79feeec72b89cfe3",
+        "42e4f5d252093a97a3bd658318591bbf8e6666439a655b31ef3c0c8cd1b35c22",
     )
     planner = load(
         "citron-update-selection-plan.py",
@@ -67,7 +67,7 @@ def apply(args):
         "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3",
     )
     query = ROOT / "citron-native-query-v02.py"
-    if writer.sha(query) != "9f65d40421e7697ddd60ecf9d7c57cfedf867d527ee6ebd94d4a75624bb0a225":
+    if writer.sha(query) != "18cd33f2ad875b756e67e0391ffaded9ae7bbde2f2c927050ac89489aefc51d8":
         raise ValueError("Live query changed")
 
     with (ROOT / "configuration-commit.lock").open("a") as lock:

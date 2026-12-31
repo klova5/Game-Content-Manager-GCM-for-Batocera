@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-candidate-inventory-v02-measured-v01.py":
-        "36e0131f1dccb998f260f377f626a931a1b311593d1f25ddd3baa1399307c193",
+        "1fb2f043804cf8607d9003da24ebc60875ad8c62f96b6f9e0840db4ec0f982c6",
     "gcm-platform-installed-evidence-v02-measured-v01-menu-evidence-v01.py":
-        "f9e92c448b7bad85de220903569726f0e8e1d186487f142b6016b3cfb73a18cd",
+        "5f0496ce1074f28958a9e72809a42f697289f474b1f98f80090738249bbfabf3",
     "gcm-sfo-metadata.py":
         "282a3d70dcac1ba554ede4b588910dd437b2a9b5bf236d9c8e3734786e524b41",
 }

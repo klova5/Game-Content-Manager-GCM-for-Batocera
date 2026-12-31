@@ -21,7 +21,7 @@ def context(rom, component, full_context):
     ).identify(rom)
     selector = component(
         "gcm-ps4-dlc-selection.py",
-        "b7db3388b8bf030b9e458b8891bf2acdb6165c513c2d662ceaa54a46808a626b")
+        "59de2a3a9198e8400ca15ff58e94561089b49c8b78d3760f519fc6056faf8d82")
     store = selector.store()
     base = Path(identity["metadata_path"])
     reader = store.load("gcm-sfo-metadata.py")

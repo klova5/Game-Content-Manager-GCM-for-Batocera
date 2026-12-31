@@ -17,8 +17,20 @@ from pathlib import Path
 APP_ROOT = Path(os.environ.get("GCM_APP_ROOT", "/userdata/system/add-ons/game-content-manager"))
 DATA_ROOT = Path(os.environ.get("GCM_DATA_ROOT", "/userdata/system/game-content"))
 DB_PATH = APP_ROOT / "index.sqlite"
-RYUJINX_ROOT = Path(os.environ.get("GCM_RYUJINX_ROOT", "/userdata/system/configs/Ryujinx"))
-SWITCH_KEYS_DIR = Path(os.environ.get("GCM_SWITCH_KEYS_DIR", "/userdata/bios/switch/keys"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+RYUJINX_ROOT = Path(os.environ.get("GCM_RYUJINX_ROOT") or _gcm_switch("ryujinx_root", "/userdata/system/configs/Ryujinx"))
+SWITCH_KEYS_DIR = Path(os.environ.get("GCM_SWITCH_KEYS_DIR") or next((d for d in ("/userdata/bios/switch/keys", "/userdata/bios/switch") if Path(d, "prod.keys").is_file()), "/userdata/bios/switch/keys"))
 SCAN_PROFILES = {
     "switch": {
         "extensions": {".nsp", ".nsz"},
@@ -229,7 +241,7 @@ def rom_title_id(rom):
         if not wanted:
             return ""
 
-        games = Path("/userdata/system/configs/Ryujinx/games")
+        games = RYUJINX_ROOT / "games"
         if not games.is_dir():
             return ""
 

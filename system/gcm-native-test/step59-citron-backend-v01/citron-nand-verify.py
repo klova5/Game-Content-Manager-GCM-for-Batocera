@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 
 def verify_record(registered, metadata, application_id, content_type):
     dependency = ROOT / "citron-package-verify.py"
-    expected = "b3e4337e547e9a47a73ce1b36a7569b3f9f9f8bf21495329bc1ed0c4b5130042"
+    expected = "fd5c2d4eaa5d4b377164f175dc3360ec55ca17751db93479edc0362c379cdc7f"
     if dependency.is_symlink() or hashlib.sha256(dependency.read_bytes()).hexdigest() != expected:
         raise ValueError("Package verifier changed")
     spec = importlib.util.spec_from_file_location("citron_verify", dependency)

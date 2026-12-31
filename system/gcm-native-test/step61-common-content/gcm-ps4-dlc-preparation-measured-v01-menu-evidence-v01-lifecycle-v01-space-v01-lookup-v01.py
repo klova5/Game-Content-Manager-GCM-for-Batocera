@@ -11,7 +11,7 @@ PINS = {
     "gcm-native-sandbox.py":
         "df71d668d1c5426a03f5f6821b4e9af93dc457efddbbfc667bcc7580f597355e",
     "gcm-ps4-dlc-runtime-manifest-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "7d5f91d5a3f8f6577203351e0225ff5f768505d1737020377dc569b862b1c488",
+        "e8ae1aa3ed524a087b5387ff70bea8e39d495ef5b1f680edfdccfaed76a1b9b8",
 }
 
 

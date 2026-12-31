@@ -63,12 +63,25 @@ def emuendo_shares():
 
 
 SHARES_LISTS = {"emuendo": ("ryujinx", emuendo_shares, "userdata/system/configs/emuendo/Ryujinx/Config.json")}
+
+
+def switch_instance():
+    """gcm_switch_instance.py, which the Switch backends use to work on each game's own emulator's files."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gcm_switch_instance", Path(__file__).with_name("gcm_switch_instance.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.ROOT, module.U, module.CONFIGS = ROOT, U, U / "system/configs"
+    return module
+
+
+# The Switch add-on's emulators with their own settings and NAND, which GCM's Switch backends work on for each
+# game set to them (Citron and Ryujinx themselves are supported by name)
+SWITCH_INSTANCES = {"eden-emu": "yuzu", "eden-nightly-emu": "yuzu", "suyu-emu": "yuzu",
+                    "ryujinx-canary-emu": "ryujinx", "kenjinx-emu": "ryujinx"}
 # Where each backend reads and writes: a new emulator is only enabled if its files are these files.
 BACKEND_PATHS = {
-    # GCM's Citron backend works on the first of these that exists: Citron's (or the old Switch pack's) settings,
-    # else Eden's (the Switch add-on from the SBUA moved them from configs/yuzu to configs/eden)
-    "yuzu": [next((c for c in ("system/configs/yuzu/qt-config.ini", "system/configs/eden/qt-config.ini")
-                   if (U / c).is_file()), "system/configs/yuzu/qt-config.ini")],
+    "yuzu": ["system/configs/yuzu/qt-config.ini"],
     "ryujinx": ["system/configs/Ryujinx"],
     "shadps4": ["system/configs/shadps4/user/config.toml"],
     "rpcs3": ["system/configs/rpcs3/vfs.yml", "saves/ps3/rpcs3"],
@@ -287,6 +300,18 @@ def classify(system, emulator, cores, overrides, extra_dirs=(), managed=True, co
                 result["evidence"].append(why)
                 result["evidence"].append("same update and DLC lists as the %s backend: enabled" % BACKEND[fam])
                 return result
+    fam = SWITCH_INSTANCES.get(emulator.lower())
+    if fam and system == "switch" and forced in (None, fam):
+        inst = switch_instance()
+        where = Path(inst.yuzu_config(emulator=emulator.lower()) if fam == "yuzu" else
+                     inst.ryujinx_root(emulator=emulator.lower()) + "/Config.json")
+        result.update(status="compatible", family=fam, backend=BACKEND[fam], route_as=ROUTE_AS[fam],
+                      config=str(where.relative_to(ROOT)))
+        result["evidence"].append("the Switch add-on's %s: its own settings and NAND (%s)" % (emulator, where.parent.relative_to(ROOT)))
+        result["evidence"].append("GCM's %s backend works on them for each game set to %s: enabled" % (BACKEND[fam], emulator))
+        if not where.exists():
+            result["evidence"].append("not started yet: start it once so its settings exist")
+        return result
     families = [forced] if forced in FAMILIES else [f for f, (systems, _, _) in FAMILIES.items() if system in systems]
     for fam in families:
         systems, hints, check = FAMILIES[fam]

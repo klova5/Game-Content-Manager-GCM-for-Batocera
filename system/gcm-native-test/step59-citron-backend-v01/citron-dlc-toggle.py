@@ -13,7 +13,19 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -66,7 +78,7 @@ def apply(args):
     query = ROOT / "citron-native-query-v02.py"
     editor = ROOT / "citron-config-preview.py"
     for path, expected in (
-        (query, "9f65d40421e7697ddd60ecf9d7c57cfedf867d527ee6ebd94d4a75624bb0a225"),
+        (query, "18cd33f2ad875b756e67e0391ffaded9ae7bbde2f2c927050ac89489aefc51d8"),
         (editor, "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3"),
     ):
         if path.is_symlink() or sha(path) != expected:

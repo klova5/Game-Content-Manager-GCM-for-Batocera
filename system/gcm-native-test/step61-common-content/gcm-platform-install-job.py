@@ -21,7 +21,7 @@ TERMINAL = {"INSTALLED_FILES_VERIFIED", "ERROR"}
 def dependency():
     path = ROOT / "gcm-ps4-install-command.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != (
-        "819879439d91bc94b2eea32e6d8c0a19cdc47ba91125069e9f7dcf6a578d1515"
+        "b224d9956b961b3ed456d49abe0e565b6f997ee452363a4eb9f633c7a9adf4c0"
     ):
         raise ValueError("Installation command dependency changed")
     spec = importlib.util.spec_from_file_location("install_job_provider", path)

@@ -25,7 +25,7 @@ STORE = CONTENT / 'switch'
 OLD_CITRON = CONTENT / 'citron-registered'
 REVIEW = STORE / '.gcm-duplicates-review'
 INPLACE = (GCM / 'step61-common-content/beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py',
-           '3561294a91c2b7740c72aa1b3ed03d0fa87fedffeebf74e8f73e389976b8d072')
+           '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209')
 KIND_DIR = {'dlc': 'dlc', 'update': 'updates'}
 _INPLACE = []
 

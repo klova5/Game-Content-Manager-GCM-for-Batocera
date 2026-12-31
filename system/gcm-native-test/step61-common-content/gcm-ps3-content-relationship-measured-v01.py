@@ -8,7 +8,7 @@ PINS = {
     "gcm-ps3-base-identity.py":
         "f8741b41b64ce50fd2d754b88893a7e1227564680e789cf0f0ed90a81971330a",
     "gcm-platform-content-engine-v08-measured-v01.py":
-        "f552761612ca1cca8cc798f88d84558f51f7520612596c6036e3458d2f087720",
+        "2eadc37b338667719b482efd0d125838c0c5bb9a93f071b081ba2adc27df93bc",
 }
 
 def load(name):

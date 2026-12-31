@@ -9,7 +9,7 @@ PINS = {
     "gcm-sfo-metadata.py":
         "282a3d70dcac1ba554ede4b588910dd437b2a9b5bf236d9c8e3734786e524b41",
     "gcm-platform-content-engine-v03-measured-v01.py":
-        "79ab06710a523667d65869b187976bccac5f301a101bcf6e19d39cb46cd9312d",
+        "75e6d3ffaee42cb6a8187da9bace773131aa4c846267490694585a2cabd03a4b",
 }
 
 def load(name):

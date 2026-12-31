@@ -11,11 +11,11 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-native-copy.py":
-        "c8ed6cad5b78d9bb16c3b6efc3ddb11b17c778a00038b5e0ded7ca90bbdb04a1",
+        "ca321ed0be8c1f9623647a7dd538ee55e1a0bf6b39c4f62e175d94bdadf65a10",
     "gcm-platform-install-job.py":
-        "2464c65d11dedc713b8f2a136cf956021a27f5bf1a431e2253be48a058fe8281",
+        "bf01ff12bd3b1dc1e23bd6a5ff00074ecb00cfe74283f58b102fb63b71c0d532",
     "gcm-ps4-install-command.py":
-        "819879439d91bc94b2eea32e6d8c0a19cdc47ba91125069e9f7dcf6a578d1515",
+        "b224d9956b961b3ed456d49abe0e565b6f997ee452363a4eb9f633c7a9adf4c0",
 }
 
 def load(name):

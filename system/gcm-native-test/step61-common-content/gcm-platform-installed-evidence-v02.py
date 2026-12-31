@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-installed-evidence.py":
-        "6b0cdfe6e0caa7c24d329c513206876df39635285595294fc678c82e2349e688",
+        "db4b6e3af5badadd43bc2eec07dcfe578876d30a3fde613249101249b210d92a",
     "gcm-sony-content-relationship.py":
-        "529fd5faa1459a0a9b59356381707213adad2ff396268f5e17741db2771a3442",
+        "7c8e11a1b495420b8260dd8e547b9a3d29d20b67348a2f6476dfc444c3d3a988",
     "gcm-ps4-installed-integrity.py":
         "7707bfca3c955d19555e07d1956d1751c47f2677a882d061b6e8159ca09a8760",
     "gcm-sfo-metadata.py":

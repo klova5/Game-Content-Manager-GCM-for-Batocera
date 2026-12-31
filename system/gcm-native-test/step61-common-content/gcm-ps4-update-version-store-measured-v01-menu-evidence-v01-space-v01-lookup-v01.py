@@ -14,7 +14,7 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-content-service-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "2b9ab6a2bdad2e235e82de9dccc8f692dfc5d183dc056b6b8206ac102ba2d79b",
+        "02dacd7841fae0b6b45617f1072c5cf958b67d3734fd2f7bd3fdabdcce8f6d8d",
 }
 
 _GCM_DECLARED_CODE_NAMES = {'gcm-platform-content-service-v03-measured-v01-menu-evidence-v01-space-v01.py': 'gcm-platform-content-service-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py', 'gcm-platform-content-service-v03-measured-v01-menu-evidence-v01.py': 'gcm-platform-content-service-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py'}

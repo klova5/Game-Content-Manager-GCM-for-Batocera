@@ -15,7 +15,7 @@ PINS = {
     "gcm-ps4-combined-manifest.py":
         "0018d941fc096c9af0a04daeb3f200e2e4294bf503e46e83bf69db106ba34b13",
     "gcm-platform-content-service-v03.py":
-        "a17c9940e33ad8f2488523b9fec7cd576d4166008de6e9ec356b45429472cf9c",
+        "3078d3dafef8586e7ce4381059d671b07c4b136a175063d00b8942006d5b5e2a",
 }
 
 def load(name):

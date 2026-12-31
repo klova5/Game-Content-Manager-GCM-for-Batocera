@@ -76,7 +76,7 @@ def valid(proof):
         ):
             return False
         dependency = ROOT / "gcm-sony-content-relationship-measured-v01.py"
-        expected = "0c006d1a583cbae533845554af8fb54797bfe3f437017701e155bb32fc4747fa"
+        expected = "ba240aae3b139e6c18fb7d10f3b0db603c4ed66ca452e0e168401bf08ff0c510"
         if dependency.is_symlink() or hashlib.sha256(dependency.read_bytes()).hexdigest() != expected:
             raise ValueError("Relationship dependency changed")
         spec = importlib.util.spec_from_file_location("stored_relationship", dependency)

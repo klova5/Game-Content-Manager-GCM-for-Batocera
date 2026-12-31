@@ -14,13 +14,13 @@ DEV = Path("/userdata/system/gcm-native-test/v34-development")
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
 PINS = {
     "candidates": (Path(__file__).resolve().parent / "gcm-switch-index-candidates-measured-v01.py",
-        "99a1a5222c1dac8e21982d0fee7491ef21696da16fc89127429494e3c3bb1a47"),
+        "534c4c70aff84fc6fc24d98617c323e8b6d9631769ca40a2237cab1b6c45964d"),
     "package": (COMPONENTS / "citron-package-verify-v03.py",
-        "9244d98550821644d2e54fe933010b478e3646964e12ac10233080578074a388"),
+        "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d"),
     "metadata": (DEV / "gcm-v35-auto-preview-measured-v01.py",
         "39f1a368e0ecbb5696f5d5eaad6859f29ce474406855d4e5a4bd94e7a99f9795"),
     "base": (Path(__file__).resolve().parent / "gcm-switch-base-identity-measured-v01.py",
-        "99f68705f60da1217d88bb5253cd2e25f31be49fff59f30d6b3e6bd809a5579a"),
+        "6e57796ac7955c5dc9b31e32c7f940dfd40c47a9ce4c0853f2167a21dbd613de"),
     "guard": (DEV / "gcm-v35-guarded-preview-measured-v01.py",
         "27cc7e5f5e248ddba89a8f96b8a8aafef416c22f4ef665a372200b47e9c3f979"),
 }

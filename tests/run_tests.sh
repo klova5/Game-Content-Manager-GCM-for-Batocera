@@ -15,6 +15,8 @@ python3 -B tests/test_citron_update_resolution.py "$SYS/gcm-native-test/step60-s
 python3 -B tests/test_ps4_summary.py "$SYS/gcm-native-test/step61-common-content/gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py"
 ADDON=$SYS/add-ons/game-content-manager
 python3 -B tests/test_emulator_scan.py "$ADDON/gcm-emulator-scan.py"
+python3 -B tests/test_switch_instance.py "$ADDON"
+python3 -B tests/test_pins.py
 python3 -B tests/test_content_inspect.py "$ADDON/gcm-content-inspect.py"
 python3 -B tests/test_report.py "$ADDON/gcm-report.py"
 python3 -B tests/test_manual_content.py "$ADDON/gcm-report.py"

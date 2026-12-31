@@ -9,15 +9,15 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py":
-        "fa97b0414fb1c4e467f89562a65304d0ccca22abf426d42d721a25ba11d2a4a1",
+        "99b32eaf2e016905eeb3bacbb96b9b77e7ee78c889d70c8e333dd92b3ed724b0",
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-native-copy-measured-v01-space-v01-lookup-v01.py":
-        "f05ff00fe0d48f1f0741aadfc39ab387640ffb02496d259fc7c6a7f134d7542f",
+        "695300b44965c5b2a310102dceba7b8fb2cf2bd94a121d552ed9cb1ae8cff65f",
     "gcm-platform-install-job-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "7bf3e781f76ad0c112dd8d4f4a38a5ccedf69c26b1b420984725adfac4a45400",
+        "e9c9bb1c71dfb3187999cef197d76b263cbf852ec23641622247f80727fb6b41",
     "gcm-ps4-install-command-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "8da2f1b25fcae39bea12615c14c09556b58f1daafa37143e9ae27153ceee8b55",
+        "9c5623c2e812d77831ec4062e6aac110228a943631a54447a71a96f1593e9eff",
 }
 
 _GCM_DECLARED_CODE_NAMES = {'gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01.py': 'gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py', 'gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01.py': 'gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py', 'gcm-platform-native-copy-measured-v01-space-v01.py': 'gcm-platform-native-copy-measured-v01-space-v01-lookup-v01.py', 'gcm-platform-native-copy-measured-v01.py': 'gcm-platform-native-copy-measured-v01-space-v01-lookup-v01.py', 'gcm-platform-install-job-v03-measured-v01-menu-evidence-v01-space-v01.py': 'gcm-platform-install-job-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py', 'gcm-platform-install-job-v03-measured-v01-menu-evidence-v01.py': 'gcm-platform-install-job-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py', 'gcm-ps4-install-command-measured-v01-menu-evidence-v01-space-v01.py': 'gcm-ps4-install-command-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py', 'gcm-ps4-install-command-measured-v01-menu-evidence-v01.py': 'gcm-ps4-install-command-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py'}

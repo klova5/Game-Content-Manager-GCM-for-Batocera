@@ -124,7 +124,7 @@ def emit(state):
 
 def candidates(rom, emulator):
     engine = dependency("gcm-switch-content-engine.py",
-        "3e14cc15a650e1d1e92f39ca687ccd681242ad7f4eb7f0310acdb9b1b4e35c02")
+        "5091b40d0428d67c93b1da0c8122392daff74cf3bf74ee153e8c7221c81f6606")
     store = dependency("gcm-switch-verification-store.py",
         "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
     inventory = engine.candidates(rom, CONTENT_TYPE)
@@ -218,7 +218,7 @@ def status(args):
 
 def run_one(rom, item):
     engine = dependency("gcm-switch-content-engine.py",
-        "3e14cc15a650e1d1e92f39ca687ccd681242ad7f4eb7f0310acdb9b1b4e35c02")
+        "5091b40d0428d67c93b1da0c8122392daff74cf3bf74ee153e8c7221c81f6606")
     store = dependency("gcm-switch-verification-store.py",
         "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
     source = bytes.fromhex(item["token"]).decode("utf-8")

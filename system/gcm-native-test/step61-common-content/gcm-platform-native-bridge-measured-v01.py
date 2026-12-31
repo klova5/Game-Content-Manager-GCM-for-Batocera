@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-content-service-measured-v01.py":
-        "198196cbb948125cfe61e676d5d6e09a4add7dc90faed90035e019a3b5aadbea",
+        "56eb514dd1b33449edb65708df39eeb3e632235f16633775f0ff5f51a92f8538",
     "gcm-platform-native-protocol.py":
         "492f11bd426cefbaccbd0ff2245ac2a3515831d39bec7eaf92f55db857736621",
     "gcm-ps4-base-identity.py":

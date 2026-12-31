@@ -3,7 +3,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-PINS={'gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01.py': '94d96a38ff3e81f3e337204ef46f032c34fa86998c390e8b3d623ed2bc336448', 'gcm-global-install-locally-v01.py': '58043a4915c5c0890bdd061935bad7d6e2c4070f27e65a86e9b6b93f029eb2b2'}
+PINS={'gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01.py': '6a4d0f690cce3d02e9c5060333c377a73a4efa1f6c62411c7531b92cfff4a612', 'gcm-global-install-locally-v01.py': '58043a4915c5c0890bdd061935bad7d6e2c4070f27e65a86e9b6b93f029eb2b2'}
 
 def load(name):
     path=ROOT/name

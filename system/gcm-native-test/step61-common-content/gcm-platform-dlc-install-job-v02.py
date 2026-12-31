@@ -21,7 +21,7 @@ TERMINAL = {"INSTALLED_FILES_VERIFIED", "ERROR"}
 def dependency():
     path = ROOT / "gcm-ps4-dlc-install-command.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != (
-        "95850b20388e8385000c3d963ada6bf625f3eeb8ea7203e740f9bd4d0a68c245"
+        "625914133aec7154e1880c1d0d87efb1052155fedd82f4529ef08800e1c89600"
     ):
         raise ValueError("Installation command dependency changed")
     spec = importlib.util.spec_from_file_location("install_job_provider", path)
@@ -216,7 +216,7 @@ def copy_provider():
     if (
         path.is_symlink()
         or hashlib.sha256(path.read_bytes()).hexdigest()
-        != "84e30b2803c5c7aa2c2d576031567ca66ad260142380e7138e991a97bf787f6a"
+        != "e5632bedd77963ae50ffb050fcf2e398d935faa834322ba212a43020148d3f57"
     ):
         raise ValueError("Managed-copy provider changed")
     spec = importlib.util.spec_from_file_location("install_managed_copy", path)

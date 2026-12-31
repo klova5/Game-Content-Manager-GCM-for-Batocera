@@ -14,7 +14,7 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-ps4-update-install-v02-measured-v01-menu-evidence-v01-space-v01.py":
-        "b635d0c4de75639c5518a855754512469227ca824fbf163efedddd7391c84a16",
+        "6c7ee15a473c4da5e07f4d75b20baa384b49c4e8fdcc026644f923ba9cf3651d",
     "gcm-ps4-extraction-rehearsal-measured-v01-space-v01.py":
         "e8c2947df9bb0fcb533118bd6f4e8e2ed6d792887f2cb66d2876e4cfaec4fc93",
 }

@@ -126,9 +126,9 @@ def candidates(rom, emulator):
     if emulator != "ps4":
         raise ValueError("Game-bound verification not connected for platform")
     engine = dependency("gcm-platform-content-engine-v03-measured-v01.py",
-        "79ab06710a523667d65869b187976bccac5f301a101bcf6e19d39cb46cd9312d")
+        "75e6d3ffaee42cb6a8187da9bace773131aa4c846267490694585a2cabd03a4b")
     inventory = dependency("gcm-platform-candidate-inventory-v02-measured-v01.py",
-        "36e0131f1dccb998f260f377f626a931a1b311593d1f25ddd3baa1399307c193")
+        "1fb2f043804cf8607d9003da24ebc60875ad8c62f96b6f9e0840db4ec0f982c6")
     discovered = engine.discover(["ps4"])
     scope = discovered["systems"]["ps4"]
     if scope["problems"]:
@@ -218,9 +218,9 @@ def status(args):
 
 def run_one(rom, item):
     service = dependency("gcm-game-content-verification-measured-v01.py",
-        "e12dd416cff52a6e7fda36c9e203d23429d61d3d8c3633388131d126cb2833cc")
+        "73d5a8fc5e7648dc474134ddb5521552d8f044c69b47df8826905b85a447c48b")
     store = dependency("gcm-platform-verification-store-measured-v01.py",
-        "9212ce545452089c3ca6b225dbd2bb2371a01a78b22f960c130cc7034556b433")
+        "dae66d9a6170be96ee350955c799f81d81229033c25f4058574821b8f1d66744")
     source = bytes.fromhex(item["token"]).decode("utf-8")
     if source != item["source"]:
         raise ValueError("Worker source and selection token disagree")

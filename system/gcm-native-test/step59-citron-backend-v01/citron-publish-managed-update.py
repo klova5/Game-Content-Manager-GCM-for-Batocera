@@ -10,7 +10,7 @@ PUBLICATION_ROOT = Path("/userdata/system/game-content/citron-registered")
 
 def dependencies():
     path = ROOT / "citron-managed-copy-v02.py"
-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "bd30b8d534b2777e68d7adf65d247e0a828a05c99c649329f0535a124fe7d114":
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "ab5e1ac407f303ac4e2d5dffe82c9af7d5b79113ceba8a8c1ac36d67b5e0edf0":
         raise ValueError("Managed-directory helper changed")
     spec = importlib.util.spec_from_file_location("managed_directories", path)
     module = importlib.util.module_from_spec(spec)

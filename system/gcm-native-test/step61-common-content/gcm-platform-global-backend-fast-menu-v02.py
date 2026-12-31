@@ -11,9 +11,9 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-native-bridge.py":
-        "7263d407168d02de3b55a1db9b7aa85a4f0469f658e8cc4fc124fddc8f6b767c",
+        "efdded9c6887d84d2aa585794fa0e23999f9c3b4b98a226b30c9066a2325404f",
     "gcm-platform-native-install-v03.py":
-        "78b79a347941c26ffe4a62cba94a9b4743ba8b7487fa394176d9d3db0d501c4e",
+        "905c22f71d59bb9b2b519416d933e207967b918d7c89ec74e23224cd9946bc74",
 }
 
 def checked(name):
@@ -85,7 +85,7 @@ def component(name, expected):
 def versions(rom):
     store = component(
         "gcm-ps4-update-version-store.py",
-        "7053877961c87fb17a3ff07b99261285091f8dc546e2649ea914a1dab73b38d0")
+        "cbafb56b66facfa27810958f8d204e481e3076e85e58da4a1b34e8eb91f428b4")
     identity = store.load("gcm-ps4-base-identity.py").identify(rom)
     title = identity["application_id"]
     directory = store.MANAGED / title / "installed-updates"
@@ -220,7 +220,7 @@ def select_update(rom, emulator, kind, token, confirm):
                 raise ValueError("Unfinished selection requires recovery assessment")
     selector = component(
         "gcm-ps4-update-selection.py",
-        "b8b9c9aedfa89a307096dd42aa1b1d776eb31498b9c80f6c3f43a24f5769d5ce")
+        "95c3ec5541bd0ac55307b07422139c1b6f17ed87ff5c0548f9e4596171bbc33b")
     selector.select(rom, matches[0])
     if selected_digest(store, identity, records) != matches[0]["package_sha256"]:
         raise ValueError("Selected update failed final verification")
@@ -230,7 +230,7 @@ def select_update(rom, emulator, kind, token, confirm):
 
 
 def menu_dlc_context(rom):
-    return component('gcm-ps4-dlc-menu-evidence.py', 'c31c81d65cbf0678ad78233b16cdf3c62b447ac26572f25d154a825f6a952384').context(rom, component, dlc_context)
+    return component('gcm-ps4-dlc-menu-evidence.py', 'd454cb9c4fdca5b57da6ba7fe1cdceb59bc80a6644f5983d20bba610232a3a4a').context(rom, component, dlc_context)
 
 def dlc_context(rom):
     identity = component(
@@ -239,7 +239,7 @@ def dlc_context(rom):
     ).identify(rom)
     selector = component(
         "gcm-ps4-dlc-selection.py",
-        "b7db3388b8bf030b9e458b8891bf2acdb6165c513c2d662ceaa54a46808a626b")
+        "59de2a3a9198e8400ca15ff58e94561089b49c8b78d3760f519fc6056faf8d82")
     base = Path(identity["metadata_path"])
     store, title, records = selector.catalog(base)
     selector.configuration(store)

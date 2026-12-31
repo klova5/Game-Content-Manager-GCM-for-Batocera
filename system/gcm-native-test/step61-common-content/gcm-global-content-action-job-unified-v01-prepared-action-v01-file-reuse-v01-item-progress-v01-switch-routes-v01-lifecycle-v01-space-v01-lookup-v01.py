@@ -18,15 +18,15 @@ JOBS = ROOT / "state/global-content-actions"
 SCHEMA = "GCM_GLOBAL_CONTENT_ACTION_V1"
 PINS = {
     str(ROOT / "gcm-platform-global-backend-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-lifecycle-v01-space-v01-lookup-v01.py"):
-        "60674337130b16e42bc4f851ad3f7ada84b64d5a7b64fcccfa2c0a31b7031d6e",
+        "bd561b81506cdbda0aa29970abacd471ef118490ea2ae1aa12088c99f1779f60",
     str(SWITCH / "citron-global-backend-measured-v01-switch-routes-v01-space-v01-lookup-v01.py"):
-        "87ef6910a5443343f95343392e4cc94be20861a6ec8eecbeedb0acceb7009867",
+        "d56b2b98d190e0fff3a806be6134fc77c0e444d51292ee69f0720f67ab91ceaf",
     str(SWITCH / "ryujinx-global-backend-measured-v01-switch-routes-v01-space-v01.py"):
-        "ccdce1cd8a8f0a6918c01534f21a1a565fe3956ddc7604eb85472ba7ec71de90",
+        "72f38fe47772e3f8c423376c3a09aff2902622fdd6ab15242ccb6a111b447cbe",
     str(SWITCH / "citron-content-install-job-measured-v01-space-v01.py"):
-        "3cdd5b7d258a6bf3009df0cebc877e6dd9ab02910527c45d590db0cd3ee46265",
+        "995a15f8fe0811aaacd0df3f9edd1155d665f2d667997502d14e338d22ef260f",
     str(SWITCH / "ryujinx-content-install-job-measured-v01-switch-routes-v01-space-v01.py"):
-        "8e8f9f8a11efaf8f1d228c6ffa61cca9ce05d4e48c130acee19bd0042229a4bc",
+        "c95ae7b42d0e483683c80b9c7d88efb992763b46fdbd119b3640bc3df19af7df",
 }
 
 
@@ -141,9 +141,9 @@ def field(output, name):
 
 def inventory(job):
     backend = ROOT / 'gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py'
-    if backend.is_symlink() or hashlib.sha256(backend.read_bytes()).hexdigest() != 'fb7b8d5a6d0fcfde47e93e63f5bb4c3a894009c48cfaf7c5011dc3a4cde087e7':
+    if backend.is_symlink() or hashlib.sha256(backend.read_bytes()).hexdigest() != '993eba79411f3834b308f69fc255ebdee6bf5f14aa8a479d0827da9d5ba62bc2':
         raise ValueError('Shared menu policy changed')
-    PINS[str(backend)] = 'fb7b8d5a6d0fcfde47e93e63f5bb4c3a894009c48cfaf7c5011dc3a4cde087e7'
+    PINS[str(backend)] = '993eba79411f3834b308f69fc255ebdee6bf5f14aa8a479d0827da9d5ba62bc2'
 
     output = call(backend, [
         "--rom", job["rom"], "--emulator", job["emulator"],
@@ -210,7 +210,7 @@ def emit(job):
         print("\t".join(("ITEM", str(index), item_state, clean(item["label"]))))
 
 
-PREPARE_PROVIDERS = {'ps4_identity': ('/userdata/system/gcm-native-test/step61-common-content/gcm-ps4-base-identity.py', 'f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438'), 'ps4_verify': ('/userdata/system/gcm-native-test/step61-common-content/gcm-game-content-verification-measured-v01.py', 'e12dd416cff52a6e7fda36c9e203d23429d61d3d8c3633388131d126cb2833cc'), 'ps4_proofs': ('/userdata/system/gcm-native-test/step61-common-content/gcm-platform-verification-store.py', '851961927b00fe9166ee2bb28c7d583a552a032c05fd2c125549e4ebd031deaa'), 'switch_verify': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-content-engine-measured-v01.py', '7120a24469daa2e31316235a79989060777f92701628ce3711ae2b67d9b262c4'), 'switch_proofs': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-verification-store.py', '07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195')}
+PREPARE_PROVIDERS = {'ps4_identity': ('/userdata/system/gcm-native-test/step61-common-content/gcm-ps4-base-identity.py', 'f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438'), 'ps4_verify': ('/userdata/system/gcm-native-test/step61-common-content/gcm-game-content-verification-measured-v01.py', '73d5a8fc5e7648dc474134ddb5521552d8f044c69b47df8826905b85a447c48b'), 'ps4_proofs': ('/userdata/system/gcm-native-test/step61-common-content/gcm-platform-verification-store.py', 'db3a582685467107304d00d268dd003c0a255391576c6f380f7ff05dccdd75b9'), 'switch_verify': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-content-engine-measured-v01.py', 'de263058275ea5f9c9e31fe5c4a9be2a9cd8a83c22b237b013fd1e9b3b0f69df'), 'switch_proofs': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-verification-store.py', '07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195')}
 
 def prepare_dependency(key):
     import importlib.util

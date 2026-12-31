@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path("/userdata/system/game-content")
-VERIFIER_HASH = "24882cddab3fe9bbb4ad35f39fb0a99fc70078a071987c1f7698aba75365dd6f"
+VERIFIER_HASH = "e01cba90eb55d6ecc1427168e144bb2bdc6e9b95dc3d4e7cfb4b910af2d23748"
 
 def verifier():
     path = ROOT / "citron-package-verify-v02.py"

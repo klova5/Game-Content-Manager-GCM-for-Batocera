@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-ps4-update-install-v02-measured-v01-menu-evidence-v01.py":
-        "4f5d8058864a72047467beb621ee3ff4552d90e6f438868a0dd4c0ea7db9bcad",
+        "d198dc5a87327ab64b14bc8f16de50cb5c8ab889ec7bf52a1c8e314fd1e0cc09",
     "gcm-ps4-update-version-store-measured-v01-menu-evidence-v01.py":
-        "1ecef0f150c9fea5d17cb6f04e92013121c8fe1d23a4da7d2422b6621f72b04d",
+        "2f1c6844ecb3e24228138dfa6616c8269720d3bf1cca4c59fa0f7f044441514d",
 }
 
 def dependency(name):

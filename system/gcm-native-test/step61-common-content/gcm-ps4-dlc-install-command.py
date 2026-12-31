@@ -14,13 +14,13 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-ps4-dlc-version-store.py":
-        "3193c40a796a00aeb1bcd4bfa25714e75e055e30f73417e55234d08109062058",
+        "714c20c2eba48d67daa3851c5387ecda6709d8aafafe0f51f6684eb164d510f3",
     "gcm-ps4-dlc-selection.py":
-        "b7db3388b8bf030b9e458b8891bf2acdb6165c513c2d662ceaa54a46808a626b",
+        "59de2a3a9198e8400ca15ff58e94561089b49c8b78d3760f519fc6056faf8d82",
     "gcm-ps4-dlc-preparation.py":
-        "b2ba6f70a728dc3ba000e963712315c75abb7124773cf635e372d8baaed54961",
+        "e406869970fd1305c5b3c022c41aaf66633bfc20a0fe5fe4becc43e1271dbf8a",
     "gcm-platform-content-service-v03.py":
-        "a17c9940e33ad8f2488523b9fec7cd576d4166008de6e9ec356b45429472cf9c",
+        "3078d3dafef8586e7ce4381059d671b07c4b136a175063d00b8942006d5b5e2a",
 }
 
 def load(name):
@@ -84,7 +84,7 @@ import importlib.util
 import sys
 from pathlib import Path
 path, base, source, work = map(Path, sys.argv[1:])
-if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "b2ba6f70a728dc3ba000e963712315c75abb7124773cf635e372d8baaed54961":
+if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "e406869970fd1305c5b3c022c41aaf66633bfc20a0fe5fe4becc43e1271dbf8a":
     raise ValueError("DLC preparation adapter changed")
 spec = importlib.util.spec_from_file_location("isolated_dlc_preparation", path)
 module = importlib.util.module_from_spec(spec)

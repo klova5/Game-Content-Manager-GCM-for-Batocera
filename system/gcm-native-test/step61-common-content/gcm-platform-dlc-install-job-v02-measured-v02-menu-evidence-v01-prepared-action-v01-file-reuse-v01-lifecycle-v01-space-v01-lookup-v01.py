@@ -37,7 +37,7 @@ def _gcm_progress():
 def dependency():
     path = ROOT / "gcm-ps4-dlc-install-command-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01-lookup-v01.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != (
-        "26223b67b605d44d8b1211fb36a5ef44cc371644b212374680d5734f296d0850"
+        "6b2c1decf048b8144af283a732483ca49ced5d288d3e8e7038507cb43974e5b0"
     ):
         raise ValueError("Installation command dependency changed")
     spec = importlib.util.spec_from_file_location("install_job_provider", path)
@@ -244,7 +244,7 @@ def copy_provider():
     if (
         path.is_symlink()
         or hashlib.sha256(path.read_bytes()).hexdigest()
-        != "f2ea670e9536260077b93f6e14a06d2f45633b975a43cbf79d5963328964f987"
+        != "97f75fb8715aa8a62bdfb9946893acf0ba3e819532775395e7d71ae9eed1efed"
     ):
         raise ValueError("Managed-copy provider changed")
     spec = importlib.util.spec_from_file_location("install_managed_copy", path)

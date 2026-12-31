@@ -13,13 +13,13 @@ APP = "0100152000022000"
 TITLE = "0100152000022800"
 
 DEPENDENCIES = {
-    "citron-install-provider-v02.py": "6ff3c49b9ffb3196f0da58697f90e26628d17e48c59a4467d3d4e561871d8ae4",
-    "citron-package-verify-v03.py": "9244d98550821644d2e54fe933010b478e3646964e12ac10233080578074a388",
-    "citron-update-registration-transaction-v03.py": "a037e70af2a3faf45f12c353c50eaa2805826fc69ab2301349be309581bb8285",
-    "citron-update-inventory-snapshot-v03.py": "f20025169c3291677c0be5e9c4b7c9c4643f45f41594b39db7834320b61d0428",
-    "citron-dlc-toggle.py": "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf",
+    "citron-install-provider-v02.py": "7b40c2b547c626dfe08a5c04c130118915127872875c705a71f9a60354991f28",
+    "citron-package-verify-v03.py": "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d",
+    "citron-update-registration-transaction-v03.py": "93ccbe859b7e64579dbd4494e35df6b4b9a6b0e2bef5c811d9df328fdf2f1044",
+    "citron-update-inventory-snapshot-v03.py": "53d626ebefdccf3886cdd840b29bf58d3e036459300b4f5f41a82a8fdc57c707",
+    "citron-dlc-toggle.py": "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c",
     "citron-config-preview.py": "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3",
-    "citron-update-select-v03.py": "2b5ba9e79d7e212be64606c2fb2a03a8743cba09de5dc82fd3aeca0a0342408e",
+    "citron-update-select-v03.py": "da133381d714e00cca63b3fe3d02d8d8a8010813471ba1c95bac3d179e267d3a",
 }
 
 def load(name):

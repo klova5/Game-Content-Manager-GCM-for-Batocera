@@ -17,7 +17,7 @@ ADDONS = Path("/userdata/roms/ps4/DLC")
 def store():
     path = ROOT / "gcm-ps4-dlc-version-store-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-space-v01.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != (
-        "4c5b1a46772079fe5c85fb570794881dd3197efad085de0658071caa5d3702a3"
+        "a7d14365291d7e2bfbff579d283bc0481c0b1a839359490bc8b10cee29dd2c4c"
     ):
         raise ValueError("DLC version store changed")
     spec = importlib.util.spec_from_file_location("dlc_selection_store", path)

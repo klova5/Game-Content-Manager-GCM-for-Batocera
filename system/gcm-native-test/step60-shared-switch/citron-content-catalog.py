@@ -13,7 +13,19 @@ from PyQt5.QtCore import QSettings
 
 ROOT = Path(__file__).resolve().parent
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 STORE = ROOT / "state/citron-metadata-catalog.json"
 
 def identity(path):
@@ -23,7 +35,7 @@ def identity(path):
 def dependencies():
     path = COMPONENTS / "citron-package-verify-v03.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != \
-            "9244d98550821644d2e54fe933010b478e3646964e12ac10233080578074a388":
+            "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d":
         raise ValueError("Shared package verifier changed")
     spec = importlib.util.spec_from_file_location("catalog_packages", path)
     module = importlib.util.module_from_spec(spec)

@@ -11,7 +11,7 @@ DEPENDENCIES = {
     "citron-cnmt-parser.py":
         "cf0b35eb3ffb219b881b6e298fec817aac5d1b3ba06314f12590fe4cadfd7b15",
     "citron-nsp-identity.py":
-        "4405e100d73dc645eaa324cbcc1158d25707944f86646cc070fbcd6eff212af8",
+        "a3c2bc10e9e4468d822c177ce1e29eeee8977a14e66e74e20e23fc108d743e46",
 }
 
 def digest(path):

@@ -23,9 +23,9 @@ def load(path, expected):
 
 def dependencies():
     inventory = load(ROOT / "ryujinx-global-inventory-measured-v01-switch-routes-v01.py",
-        "8c65156429fb749a05a8ae938ee826dafd2bd43b7256fcafa13647a75a0f08cd")
+        "33cc5c71cfe6fd890187480c9a06529bb368d3069953ed5492362bde84fca31a")
     adapter = load(ROOT / "ryujinx-native-adapter-measured-v01.py",
-        "155db518541f0196773ef338995f9864c1225f26a813a71ea3459edabb3a0301")
+        "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     writer = load(Path(
         "/userdata/system/gcm-native-test/v34-development/"
         "v35-native-development/gcm-v35-verified-install-measured-v01.py"),

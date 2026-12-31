@@ -10,7 +10,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 PUBLICATION_ROOT = Path("/userdata/system/game-content/citron-registered")
 
 def load(path, expected):
@@ -23,15 +35,15 @@ def load(path, expected):
 
 def dependencies():
     copier = load(ROOT / "gcm-switch-managed-copy.py",
-        "e6c9140a8086cb30202d831630d0b2219690ffd724735376c333f6b2ac544432")
+        "571a4a16f74e0ff631d24f5d4beabba307f527cf8aa5b14dea075a802aa3803c")
     integrity = load(ROOT / "citron-installed-integrity.py",
-        "987136c7420b9b27e9e15c9f6c00e45d4e30a17f9a4cab7113de51951a8cfebc")
+        "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d")
     planner = load(ROOT / "citron-registration-plan.py",
         "e0e22248eb3d8289158a91996b19cd45f1dd7206bc45d6b0cca76ce069fa7965")
     native = load(ROOT / "citron-installed-rows.py",
-        "87020af7b2b929239e3dcd6ed21fa1a130cb4085762df2cd900468dbc609ee5a")
+        "84d22a08ea0b5f81b2f9fc66cfc633440fa86dd6c572f1c5d6a28e84cfa560c3")
     packages = load(COMPONENTS / "citron-package-verify-v03.py",
-        "9244d98550821644d2e54fe933010b478e3646964e12ac10233080578074a388")
+        "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d")
     return copier, integrity, planner, native, packages
 
 def matching_registered(proof, source, snapshot, packages):
@@ -130,11 +142,11 @@ def install(rom, token, content_type, *, confirm=False):
     import os
 
     writer = load(COMPONENTS / "citron-dlc-toggle.py",
-        "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf")
+        "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c")
     transaction = load(ROOT / "citron-content-registration.py",
-        "c95291226a656fe60862a1920b90b0fd530192a5376a4ec1b8f28d72795c1994")
+        "c018c3b617a606fd98ca4e2c6202843beedc400e2b774534871e188a87a4e9b1")
     catalog = load(ROOT / "citron-content-catalog.py",
-        "6dec4983cb4c7f6707d4604db6f11c5cca01d0d1a9e2f20169e5df84d1e79cfa")
+        "f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888")
     state = ROOT / "state"
     lockpath = state / "citron-install.lock"
     if state.is_symlink() or lockpath.is_symlink():

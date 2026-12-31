@@ -11,7 +11,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 LOCK = COMPONENTS / "configuration-commit.lock"
 
 def load(path, expected, name):
@@ -51,13 +63,13 @@ def commit(application_id, desired, expected_hash, *,
     if not callable(validate_inventory) or not callable(validate_result):
         raise ValueError("Inventory and result validators required")
     writer = load(COMPONENTS / "citron-dlc-toggle.py",
-        "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf",
+        "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c",
         "shared_config_writer")
     editor = load(COMPONENTS / "citron-config-preview.py",
         "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3",
         "shared_config_editor")
     rows = load(ROOT / "citron-installed-rows-measured-v01.py",
-        "08ad3056382bfb3d6cc0c511a0bed39e018252b8443a037fd9fad69a3a8317ee",
+        "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44",
         "shared_config_reader")
     config_path = Path(config_path)
     if config_path.is_symlink():

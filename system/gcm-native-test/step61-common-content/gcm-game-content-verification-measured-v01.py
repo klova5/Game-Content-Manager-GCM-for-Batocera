@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-content-engine-v03-measured-v01.py":
-        "79ab06710a523667d65869b187976bccac5f301a101bcf6e19d39cb46cd9312d",
+        "75e6d3ffaee42cb6a8187da9bace773131aa4c846267490694585a2cabd03a4b",
     "gcm-sony-content-relationship-measured-v01.py":
-        "0c006d1a583cbae533845554af8fb54797bfe3f437017701e155bb32fc4747fa",
+        "ba240aae3b139e6c18fb7d10f3b0db603c4ed66ca452e0e168401bf08ff0c510",
 }
 
 def load(name):

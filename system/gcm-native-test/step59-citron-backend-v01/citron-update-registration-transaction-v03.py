@@ -8,7 +8,19 @@ import json
 import os
 
 ROOT = Path(__file__).resolve().parent
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 PUBLICATION_ROOT = Path("/userdata/system/game-content/citron-registered")
 
 def load(name, expected):
@@ -60,13 +72,13 @@ def register(managed, application_id, display_version, expected_sha256,
              expected_config_sha256, transaction, *,
              verified_report, config_path=CONFIG, publication_root=PUBLICATION_ROOT):
     writer = load("citron-dlc-toggle.py",
-        "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf")
+        "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c")
     editor = load("citron-config-preview.py",
         "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3")
     selection = load("citron-update-select-v03.py",
-        "2b5ba9e79d7e212be64606c2fb2a03a8743cba09de5dc82fd3aeca0a0342408e")
+        "da133381d714e00cca63b3fe3d02d8d8a8010813471ba1c95bac3d179e267d3a")
     publisher = load("citron-publish-managed-update.py",
-        "e02f596a40437020bdcfee4b4ec3ebfd76421685ca977b95b9ad5463d924dcf1")
+        "3016f67f2b8c1568a418fd424ab2314096935c9780262b0dda0ff8e41402936f")
     directories = publisher.dependencies()
     managed = Path(managed)
     config_path = Path(config_path)

@@ -21,13 +21,13 @@ def load(name, expected):
 
 def dependencies():
     copier = load("gcm-switch-managed-copy-measured-v01-space-v01.py",
-        "19fa1f5ab2fa2dd06dce95250095994c7d9819e23802d97f5df6c15a0b0e001e")
+        "b03051254ecf402b48b16c15a548cd865268430286e61b4cbbf2723f91c121d6")
     integrity = load("ryujinx-installed-integrity-v02-measured-v01.py",
-        "144796758dcdd3934b2b7a8655509c676f147d0ba6891c83f8591977225ce694")
+        "a46fc8f410427e66413a5fb822cd47cc21ccf840ffb99ad235913879d383f714")
     adapter = load("ryujinx-native-adapter-measured-v01.py",
-        "155db518541f0196773ef338995f9864c1225f26a813a71ea3459edabb3a0301")
+        "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     operations = load("ryujinx-global-backend-measured-v01-switch-routes-v01-space-v01.py",
-        "ccdce1cd8a8f0a6918c01534f21a1a565fe3956ddc7604eb85472ba7ec71de90")
+        "72f38fe47772e3f8c423376c3a09aff2902622fdd6ab15242ccb6a111b447cbe")
     index = load("gcm-switch-managed-index-measured-v01-space-v01.py",
         "64322683ace290d5be17a92adcd5b25c7047a496b15244336172ae914131cd76")
     return copier, integrity, adapter, operations, index
@@ -129,7 +129,7 @@ def install(rom, token, content_type, confirmed=False):
 
     copier, integrity, adapter, operations, index = dependencies()
     transaction = load("ryujinx-content-registration-measured-v01-switch-routes-v01-space-v01.py",
-        "38f2052747df79bb15024efac2747c680313fb456d2d948a9e6e66296dfc5406")
+        "75a1c568723220620e74e1b36a698b1c42b56cc5087138e3ad8d7c89ce201b54")
     state = ROOT / "state"
     lockpath = state / "ryujinx-install.lock"
     if state.is_symlink() or lockpath.is_symlink():

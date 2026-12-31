@@ -4,8 +4,8 @@ import hashlib, importlib.util, runpy, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-INPLACE = (HERE / 'gcm-switch-dlc-inplace-v02.py', '3561294a91c2b7740c72aa1b3ed03d0fa87fedffeebf74e8f73e389976b8d072')
-MENU = (HERE.parent / 'gcm-global-menu-existing-v01.py', '6f0840ec42e4e2445804df30e4f6e145f807560cb992d2894a9696db2c411a47')
+INPLACE = (HERE / 'gcm-switch-dlc-inplace-v02.py', '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209')
+MENU = (HERE.parent / 'gcm-global-menu-existing-v01.py', 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6')
 
 
 def pinned(path, expected):
@@ -57,7 +57,19 @@ def bind_backup_drive(media=Path('/media'), target=SWITCH_UPDATE, run=None, moun
     return None
 
 
-CITRON_CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CITRON_CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 
 
 def ensure_content_folders(config=CITRON_CONFIG, home=Path('/userdata')):

@@ -21,13 +21,13 @@ def load(name, expected):
 
 def dependencies():
     copier = load("gcm-switch-managed-copy.py",
-        "e6c9140a8086cb30202d831630d0b2219690ffd724735376c333f6b2ac544432")
+        "571a4a16f74e0ff631d24f5d4beabba307f527cf8aa5b14dea075a802aa3803c")
     integrity = load("ryujinx-installed-integrity-v02.py",
-        "ced277370d7f282dba78c596d727601401ff24e91e16ad98f204fe06fb3600e0")
+        "8857b390939095e5a437863b395b039db7e7d412b3500a096cfaa86d4ad3db60")
     adapter = load("ryujinx-native-adapter.py",
-        "dbf3498d04fb0d38a2c0ed09b5fc34bd6943a7bfec80b8ede2e78351085f1141")
+        "cae680155a7ccb460ec07211664c31bf61ff486805791ba7d12c7714a6b5268b")
     operations = load("ryujinx-global-backend.py",
-        "d84eb9c888ab6b8b9f8a6986a1c52236a41b55de9523603bc33daefb7287271d")
+        "ef783c6ea63e8f43a0cf25cd4c00a8709b7d1070ad68ee8bd972afbf1fc19fa1")
     index = load("gcm-switch-managed-index.py",
         "086321dbd71878064044445ada98d7d80f2ae6f482b425e099eca0f146545772")
     return copier, integrity, adapter, operations, index
@@ -129,7 +129,7 @@ def install(rom, token, content_type, confirmed=False):
 
     copier, integrity, adapter, operations, index = dependencies()
     transaction = load("ryujinx-content-registration.py",
-        "b513dd6c6939f810cb11d48231f3dca0c252306c7ebc2a30a6600437b2c3726d")
+        "7d1b35f5b7cc89763dc5cc1e2cb6748dad699a8698d2d5b7297db8367c20dd4f")
     state = ROOT / "state"
     lockpath = state / "ryujinx-install.lock"
     if state.is_symlink() or lockpath.is_symlink():

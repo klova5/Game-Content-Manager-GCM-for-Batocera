@@ -59,14 +59,26 @@ def checked_candidate(args, shared, fresh):
         raise ValueError("Installation provider currently supports the verified Stray profile only")
     return candidate
 
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
 def physical_status(shared, candidate):
     packages = dependency("citron-package-verify-v02.py",
-        "24882cddab3fe9bbb4ad35f39fb0a99fc70078a071987c1f7698aba75365dd6f")
+        "e01cba90eb55d6ecc1427168e144bb2bdc6e9b95dc3d4e7cfb4b910af2d23748")
     nand = dependency("citron-nand-verify-v02.py",
-        "35ca963cd6326d486de4e610773c080892c8246e3836f84d0c849457b6abab60")
+        "359289de9b15656dee8e8724c01b8d01b5e4d33468192cf3b8dd95430c9db212")
     parser, reader = packages.dependencies()
     from PyQt5.QtCore import QSettings
-    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+    config_path = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
     config_hash = shared.sha(config_path)
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)
@@ -140,7 +152,7 @@ def install(args):
     import tempfile
     root = Path(__file__).resolve().parent
     writer = dependency("citron-dlc-toggle.py",
-        "28d91a9d2e24faecd16bdf6a3e72c212b16be3c27cf08196c244e7f751efcadf")
+        "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c")
     shared = shared_installer()
     with (root / "configuration-commit.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

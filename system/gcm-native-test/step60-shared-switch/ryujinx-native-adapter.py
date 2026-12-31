@@ -28,12 +28,12 @@ def controller(rom):
     rom = Path(rom).resolve(strict=True)
     before = identity(rom)
     reader = load(ROOT / "gcm-switch-base-identity.py",
-        "4a4d0be60991eeb9ae35e2479d563c5aec5c18aae4d6648f7f7ad4aad75bf3f1")
+        "18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114")
     game = reader.identify(rom)
     if game["content_type"] != "application":
         raise ValueError("Base application required")
     native = load(CONTROLLER,
-        "f649b3346f19601e4bc498111dffd249b5e7c37a520b1fdc4af1de584361a03f")
+        "e3e086de9a3220c012ce92adafdad03cd0885a7142c464491b1645e08b05408b")
     app = game["application_id"]
     def verified_title_id(candidate):
         if Path(candidate).resolve(strict=True) != rom:

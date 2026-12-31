@@ -21,7 +21,7 @@ TERMINAL = {"READY", "ERROR"}
 def dependency():
     path = ROOT / "gcm-platform-managed-copy-measured-v01-space-v01.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != \
-            "f2ea670e9536260077b93f6e14a06d2f45633b975a43cbf79d5963328964f987":
+            "97f75fb8715aa8a62bdfb9946893acf0ba3e819532775395e7d71ae9eed1efed":
         raise ValueError("Managed-copy dependency changed")
     spec = importlib.util.spec_from_file_location("copy_job_provider", path)
     module = importlib.util.module_from_spec(spec)

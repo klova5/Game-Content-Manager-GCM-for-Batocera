@@ -9,7 +9,19 @@ from pathlib import Path
 from PyQt5.QtCore import QSettings
 
 ROOT = Path(__file__).resolve().parent
-CONFIG = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
+CONFIG = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
 
 def load(name, expected):
     path = ROOT / name
@@ -47,9 +59,9 @@ def records(rom, content_type):
     if content_type not in ("update", "dlc"):
         raise ValueError("Unsupported content type")
     base_reader = load("gcm-switch-base-identity.py",
-        "4a4d0be60991eeb9ae35e2479d563c5aec5c18aae4d6648f7f7ad4aad75bf3f1")
+        "18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114")
     integrity = load("citron-installed-integrity.py",
-        "987136c7420b9b27e9e15c9f6c00e45d4e30a17f9a4cab7113de51951a8cfebc")
+        "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d")
     application = base_reader.identify(rom)["application_id"]
     inventory = integrity.validate()
     selected = [

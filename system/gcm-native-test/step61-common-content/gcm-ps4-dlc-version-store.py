@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 MANAGED = Path("/userdata/system/game-content/ps4")
 PINS = {
     "gcm-ps4-dlc-runtime-manifest.py":
-        "aaf6e25af1f0e8ead282bf16f2127962b1f9cd5305f8b5e8898c2e8d85d64678",
+        "e464aeaea394f47f82763a3b117503fa78af12c99c2c010d62b1e76593f29e2f",
     "gcm-sfo-metadata.py":
         "282a3d70dcac1ba554ede4b588910dd437b2a9b5bf236d9c8e3734786e524b41",
 }

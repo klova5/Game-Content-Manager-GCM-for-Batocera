@@ -15,7 +15,7 @@ PINS = {
     "gcm-global-action-progress-measured-v01.py":
         "d51d7b1e5dbe6a07e259c356da4f61a60b0fb25ae9c7d608735d121712882c2e",
     "gcm-ps4-dlc-runtime-manifest-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "7d5f91d5a3f8f6577203351e0225ff5f768505d1737020377dc569b862b1c488",
+        "e8ae1aa3ed524a087b5387ff70bea8e39d495ef5b1f680edfdccfaed76a1b9b8",
     "gcm-sfo-metadata.py":
         "282a3d70dcac1ba554ede4b588910dd437b2a9b5bf236d9c8e3734786e524b41",
 }

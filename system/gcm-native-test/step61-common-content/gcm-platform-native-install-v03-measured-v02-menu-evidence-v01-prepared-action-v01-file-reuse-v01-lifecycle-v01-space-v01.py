@@ -9,15 +9,15 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-dlc-install-job-v02-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01.py":
-        "7f56ed7c83605f5e2cebb928d31d0a7cafca0c1ccc80e6a17aa8022b796c15de",
+        "c28802167ffa5c96239394bc6c25108a7577e072616176961eb1a72eacd883a2",
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-platform-native-copy-measured-v01-space-v01.py":
-        "cf755bd574330fe0dd89274dfb895539690a8b3d27a9ff8691aa39fd046eeac3",
+        "9877acdf722fd0ba24964855eb63d7edb186aab0a74682020f18b56b3932519e",
     "gcm-platform-install-job-v03-measured-v01-menu-evidence-v01-space-v01.py":
-        "f63c91ad09613e28f2b087d6399e82de831d7008f6ed7c39d00c08d832433206",
+        "6d876089f316f31279bec168ebc13f79818b07d23e5f504f3310c88f86ef67ea",
     "gcm-ps4-install-command-measured-v01-menu-evidence-v01-space-v01.py":
-        "a5765f2e9df95bcc34e90f1fac536e8ced8e1fbff2bf7ef3049f5029241000a9",
+        "ec73fff1187aa3c31b90da04ceb0aeb53974aadbb561139d475694e2b95fa54a",
 }
 
 def load(name):

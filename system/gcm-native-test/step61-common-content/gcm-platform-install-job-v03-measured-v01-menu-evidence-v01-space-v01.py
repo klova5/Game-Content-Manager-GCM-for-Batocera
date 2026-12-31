@@ -21,7 +21,7 @@ TERMINAL = {"INSTALLED_FILES_VERIFIED", "ERROR"}
 def dependency():
     path = ROOT / "gcm-ps4-install-command-v02-measured-v01-menu-evidence-v01-space-v01.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != (
-        "4f1ec9402e0a31710fa7a4e4b0b0a0d23256fcc9c4e772e8f97571c28fec7b41"
+        "feb54ee65f405703cc20796d5e8837bcb3adbbd75830f2672b9afb6b9ff60cd7"
     ):
         raise ValueError("Installation command dependency changed")
     spec = importlib.util.spec_from_file_location("install_job_provider", path)
@@ -222,7 +222,7 @@ def copy_provider():
     if (
         path.is_symlink()
         or hashlib.sha256(path.read_bytes()).hexdigest()
-        != "f2ea670e9536260077b93f6e14a06d2f45633b975a43cbf79d5963328964f987"
+        != "97f75fb8715aa8a62bdfb9946893acf0ba3e819532775395e7d71ae9eed1efed"
     ):
         raise ValueError("Managed-copy provider changed")
     spec = importlib.util.spec_from_file_location("install_managed_copy", path)

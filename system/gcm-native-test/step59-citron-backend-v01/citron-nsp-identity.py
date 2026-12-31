@@ -14,7 +14,7 @@ DEV = Path("/userdata/system/gcm-native-test/v34-development")
 WORK = Path(__file__).resolve().parent
 NSTOOL = DEV / "v35-tools/build/nstool/bin/nstool"
 PARSER = WORK / "citron-cnmt-parser.py"
-KEYSET = Path("/userdata/bios/switch/keys/prod.keys")
+KEYSET = next((p for p in (Path("/userdata/bios/switch/keys/prod.keys"), Path("/userdata/bios/switch/prod.keys")) if p.is_file()), Path("/userdata/bios/switch/keys/prod.keys"))
 
 MAX_ENTRIES = 4096
 MAX_DIRECTORY = 4 * 1024 * 1024

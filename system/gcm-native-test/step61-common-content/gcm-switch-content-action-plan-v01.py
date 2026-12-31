@@ -11,9 +11,9 @@ import stat
 SHARED=Path('/userdata/system/gcm-native-test/step60-shared-switch')
 MANAGED=Path('/userdata/system/game-content')
 PINS={
- 'ryujinx-installed-integrity-v02.py':'ced277370d7f282dba78c596d727601401ff24e91e16ad98f204fe06fb3600e0',
- 'citron-installed-integrity.py':'987136c7420b9b27e9e15c9f6c00e45d4e30a17f9a4cab7113de51951a8cfebc',
- 'gcm-switch-base-identity.py':'4a4d0be60991eeb9ae35e2479d563c5aec5c18aae4d6648f7f7ad4aad75bf3f1'}
+ 'ryujinx-installed-integrity-v02.py':'8857b390939095e5a437863b395b039db7e7d412b3500a096cfaa86d4ad3db60',
+ 'citron-installed-integrity.py':'6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d',
+ 'gcm-switch-base-identity.py':'18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114'}
 
 def safe(value):
  p=Path(value)

@@ -23,10 +23,22 @@ def identity(path):
     st = Path(path).stat()
     return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
 
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
 def query(rom):
     packages = load(
         "citron-package-verify.py",
-        "b3e4337e547e9a47a73ce1b36a7569b3f9f9f8bf21495329bc1ed0c4b5130042",
+        "fd5c2d4eaa5d4b377164f175dc3360ec55ca17751db93479edc0362c379cdc7f",
     )
     protocol = load(
         "citron-native-protocol.py",
@@ -63,7 +75,7 @@ def query(rom):
         if identity(item["path"]) != item["stat_identity"]:
             raise ValueError("NAND content changed; verification required")
 
-    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+    config_path = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
     before = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)
@@ -105,11 +117,11 @@ def query(rom):
 def query_dlc(rom):
     packages = load(
         "citron-package-verify.py",
-        "b3e4337e547e9a47a73ce1b36a7569b3f9f9f8bf21495329bc1ed0c4b5130042",
+        "fd5c2d4eaa5d4b377164f175dc3360ec55ca17751db93479edc0362c379cdc7f",
     )
     nand = load(
         "citron-nand-verify.py",
-        "a7e809d029dccb59a0385a4a9484ffd623800dd5cea3d1ccd11b3dac681bc611",
+        "ca9c932ef63da0537967bc9af67de9f46b9a6b202bb92b82f3ea1477cd01d0df",
     )
     model = load(
         "citron-dlc-inventory-model.py",
@@ -132,7 +144,7 @@ def query_dlc(rom):
         if identity(item["metadata_path"]) != item["stat_identity"]:
             raise ValueError("NAND metadata changed; catalog refresh required")
 
-    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+    config_path = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
     before = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)

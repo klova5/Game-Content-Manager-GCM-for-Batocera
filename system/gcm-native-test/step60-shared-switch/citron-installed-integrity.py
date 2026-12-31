@@ -23,7 +23,7 @@ def load(path, expected, name):
 
 def catalog_module():
     return load(ROOT / "citron-content-catalog.py",
-        "6dec4983cb4c7f6707d4604db6f11c5cca01d0d1a9e2f20169e5df84d1e79cfa",
+        "f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888",
         "global_citron_catalog")
 
 def control_display(report, packages, reader):
@@ -69,7 +69,7 @@ def refresh():
     before_config = catalog.CONFIG.read_bytes()
     packages, _, reader = catalog.dependencies()
     nand = load(COMPONENTS / "citron-nand-verify-v02.py",
-        "35ca963cd6326d486de4e610773c080892c8246e3836f84d0c849457b6abab60",
+        "359289de9b15656dee8e8724c01b8d01b5e4d33468192cf3b8dd95430c9db212",
         "shared_nand_integrity")
     records = []
     for index, item in enumerate(metadata["records"], 1):

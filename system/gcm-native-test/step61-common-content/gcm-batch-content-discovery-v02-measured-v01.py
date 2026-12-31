@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 CONTROLLER = Path("/userdata/system/add-ons/game-content-manager/gamecontentctl-measured-v01.py")
-CONTROLLER_SHA = "c9c2658d6490f78735a08dbeb42577c38fb0c7cdcbc4cc6c52677e73d2c8fca4"
+CONTROLLER_SHA = "fbf07e345c44bb401cac31bbb9491e972ce5419bda3c4ece2c1db33fb29df3d6"
 SYSTEMS = ("ps3", "ps4", "xbox360", "wiiu", "3ds", "psvita", "wii")
 
 def controller():

@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-batch-content-discovery-v02.py":
-        "7c1f61a56cc30b14d44a01b5888ae285ab7faa0d09cb9a057c8dfd144c432e1a",
+        "be4ac283bb9dda3d65cd13865ab53cfcc6c394c7fd4fb31f313d480a74c67ba0",
     "gcm-content-container-probe.py":
         "6982245457cf40c45ba9199aaa3e7001dfa39a704b3371dd9e930ce044de5f21",
     "gcm-sony-package-metadata-v02.py":

@@ -11,9 +11,9 @@ import sys
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-native-bridge-measured-v01-space-v01.py":
-        "9abe833a39235398e754327014de936b2701a419e61f5198053592f6b2093ad9",
+        "44e6fedfc6e78994a173820e38604a37ac911a12e1c229661070362ba8d404f3",
     "gcm-platform-native-install-v03-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-lifecycle-v01-space-v01.py":
-        "f4693adb9664a5efc48f0251fd31798ee5201a92e5f3eeb6947c1118e9cd9002",
+        "1a01e257cc41987b08c15852e71b024b304923d232d8406ea5fe88c3c1aaa2a6",
 }
 
 def checked(name):
@@ -85,7 +85,7 @@ def component(name, expected):
 def versions(rom):
     store = component(
         "gcm-ps4-update-version-store-measured-v01-menu-evidence-v01-space-v01.py",
-        "7f6e6ac883d680cc08f851a08c382f83b73b080b4cae3c2034af155189976bcc")
+        "6c1dc5c4149d27bc599bc3d0af02e10f874362f37f9d48402f7a3ffe715d6ed2")
     identity = store.load("gcm-ps4-base-identity.py").identify(rom)
     title = identity["application_id"]
     directory = store.MANAGED / title / "installed-updates"
@@ -220,7 +220,7 @@ def select_update(rom, emulator, kind, token, confirm):
                 raise ValueError("Unfinished selection requires recovery assessment")
     selector = component(
         "gcm-ps4-update-selection-measured-v01-menu-evidence-v01-space-v01.py",
-        "d399e76959e33b09e089c5467a52679117c19e4ee31e469c2633433ca8046ea6")
+        "1f0c79ed81a1fd16cb6ef85d739c5f3ad0ed3efd3b364cb6d9c6027dd0456058")
     selector.select(rom, matches[0])
     if selected_digest(store, identity, records) != matches[0]["package_sha256"]:
         raise ValueError("Selected update failed final verification")
@@ -235,7 +235,7 @@ def dlc_context(rom):
     ).identify(rom)
     selector = component(
         "gcm-ps4-dlc-selection-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-space-v01.py",
-        "caa45ab3b3df4645eb1f76dc2a68513f5c7c895b3b81e0a1e2b71a09a05a7b93")
+        "5f724c0e16cb59b972ab421f81a32a341cb4b97e46190a65bf38ac4e206b76b2")
     base = Path(identity["metadata_path"])
     store, title, records = selector.catalog(base)
     selector.configuration(store)

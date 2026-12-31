@@ -131,6 +131,18 @@ def locate_game_directory(parent, title_id):
     return parent / target
 
 
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
 def apply(args):
     if not args.confirm:
         raise ValueError(
@@ -174,10 +186,8 @@ def apply(args):
         "/userdata/system/game-content"
     ))
 
-    ryujinx_root = Path(os.environ.get(
-        "GCM_RYUJINX_ROOT",
-        "/userdata/system/configs/Ryujinx"
-    ))
+    ryujinx_root = Path(os.environ.get("GCM_RYUJINX_ROOT") or
+                        _gcm_switch("ryujinx_root", "/userdata/system/configs/Ryujinx"))
 
     managed = locate_game_directory(
         data_root / "switch", title_id

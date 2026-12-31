@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 
 def provider():
     path = ROOT / "citron-install-provider-v03-measured-v01.py"
-    expected = "69608e53319b7243e73774c324024314b10b488b9e3f1702fa5d2a6a58394141"
+    expected = "b46417f83b52d5a4b0581e97e639881a1abf2ff5f26edd3153d1d5d66a5c7e6b"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError("Global install provider changed")
     spec = importlib.util.spec_from_file_location("global_install_provider", path)

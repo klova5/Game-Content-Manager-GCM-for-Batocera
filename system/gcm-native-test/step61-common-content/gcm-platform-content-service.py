@@ -6,17 +6,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-platform-content-engine-v08.py":
-        "562aa4964bab7fd9b5efe8d03e547c7cded5bfa875876100c8f22f3121faf62a",
+        "c7d9439aa9a35a2768636ae753c7c0fdce967927fff9696a7baf0224bbde0fa3",
     "gcm-platform-candidate-inventory-v02.py":
-        "7aa155c117d5b4c609918feedef4ba40b56035e428229e9c476d880dbfc43efa",
+        "1ff9858a7a36c8fa2cf4181c39f03d2736babfda2a0287b4c67b262613c230b9",
     "gcm-platform-installed-evidence.py":
-        "6b0cdfe6e0caa7c24d329c513206876df39635285595294fc678c82e2349e688",
+        "db4b6e3af5badadd43bc2eec07dcfe578876d30a3fde613249101249b210d92a",
     "gcm-game-content-verification.py":
-        "2e3e241c270611e8846eae1bb854a5b744b91016e8448546b57c15a1fbef1add",
+        "db155aeeac255734f3a41e23c138adb621c19db789865cc7f3455cb508448811",
     "gcm-platform-managed-copy.py":
-        "84e30b2803c5c7aa2c2d576031567ca66ad260142380e7138e991a97bf787f6a",
+        "e5632bedd77963ae50ffb050fcf2e398d935faa834322ba212a43020148d3f57",
     "gcm-platform-verification-batch-v02.py":
-        "666134a6803b942968f3287703d7a3f70f4d71b60453a90e9b599d36024bf68a",
+        "dfe8168fd573979765db6a43feec4ae439aa8632a47b250ca1e59043c6da041f",
 }
 
 def load(name):

@@ -9,12 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PINS = {
-    "citron-global-inventory-v02-measured-v01-switch-routes-v01-space-v01.py": "574d0b2afea09d762f14e3ed36b40a171465b4406c3d8a17ab88b20d033cde9f",
-    "citron-installed-rows-measured-v01.py": "08ad3056382bfb3d6cc0c511a0bed39e018252b8443a037fd9fad69a3a8317ee",
+    "citron-global-inventory-v02-measured-v01-switch-routes-v01-space-v01.py": "16278779863cd88fc8b06765a0f446f77e8baba2705aa6c827724eb703c6df42",
+    "citron-installed-rows-measured-v01.py": "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44",
     "citron-content-plan.py": "969947f8fbd844bc07728d4a235a9e7bb30bc7592fd6681eb47054cc3de185ff",
-    "citron-configuration-transaction-measured-v01.py": "ff28cb61e26de41cc0906c362a753b6337e3a643fdb1d8cbbb882d57e3de7c81",
-    "citron-installed-integrity.py": "987136c7420b9b27e9e15c9f6c00e45d4e30a17f9a4cab7113de51951a8cfebc",
-    "gcm-switch-content-engine-measured-v01.py": "7120a24469daa2e31316235a79989060777f92701628ce3711ae2b67d9b262c4",
+    "citron-configuration-transaction-measured-v01.py": "ff96424fffac01ed98e5784a5fba3aa0a697da056e435d827f2e92f3e82167be",
+    "citron-installed-integrity.py": "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d",
+    "gcm-switch-content-engine-measured-v01.py": "de263058275ea5f9c9e31fe5c4a9be2a9cd8a83c22b237b013fd1e9b3b0f69df",
 }
 
 def load(name):

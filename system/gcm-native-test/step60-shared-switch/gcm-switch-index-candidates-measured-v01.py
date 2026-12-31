@@ -28,7 +28,7 @@ def candidates(rom, content_type):
         raise ValueError("Unsupported content type")
     packages = load(
         ROOT / "citron-package-verify-v02.py",
-        "24882cddab3fe9bbb4ad35f39fb0a99fc70078a071987c1f7698aba75365dd6f",
+        "e01cba90eb55d6ecc1427168e144bb2bdc6e9b95dc3d4e7cfb4b910af2d23748",
         "shared_package_reader",
     )
     parser, reader = packages.dependencies()
@@ -36,7 +36,7 @@ def candidates(rom, content_type):
     before = parser.stat_identity(rom.stat())
     base_reader = load(
         Path(__file__).resolve().parent / "gcm-switch-base-identity-measured-v01.py",
-        "99f68705f60da1217d88bb5253cd2e25f31be49fff59f30d6b3e6bd809a5579a", "shared_base_identity")
+        "6e57796ac7955c5dc9b31e32c7f940dfd40c47a9ce4c0853f2167a21dbd613de", "shared_base_identity")
     game = base_reader.identify(rom)
     if game["content_type"] != "application":
         raise ValueError("Base application required")

@@ -11,7 +11,7 @@ PINS = {
     "gcm-native-sandbox.py":
         "df71d668d1c5426a03f5f6821b4e9af93dc457efddbbfc667bcc7580f597355e",
     "gcm-ps4-dlc-runtime-manifest.py":
-        "aaf6e25af1f0e8ead282bf16f2127962b1f9cd5305f8b5e8898c2e8d85d64678",
+        "e464aeaea394f47f82763a3b117503fa78af12c99c2c010d62b1e76593f29e2f",
 }
 
 def load(name):

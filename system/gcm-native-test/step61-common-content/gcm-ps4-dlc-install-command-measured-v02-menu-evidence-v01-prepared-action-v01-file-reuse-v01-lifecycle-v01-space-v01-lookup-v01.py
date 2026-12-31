@@ -14,13 +14,13 @@ PINS = {
     "gcm-ps4-base-identity.py":
         "f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438",
     "gcm-ps4-dlc-version-store-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-space-v01-lookup-v01.py":
-        "1e1ecab1dcb632431f8ec702bb9797c97c6a138968b12168c85d17363532cc9f",
+        "2b0f25b8558de53f3c62f482b0c955bdafa647a555e6bf48b054da4025e2c4d8",
     "gcm-ps4-dlc-selection-measured-v02-menu-evidence-v01-prepared-action-v01-file-reuse-v01-space-v01-lookup-v01.py":
-        "7801a5317d1b42df7fa23d3f602583f3071a1f57773645202508b6044f252f32",
+        "a632654f8450f3d6f525952468532b68b89fe1df96b6d30bb67a2fcc4868192f",
     "gcm-ps4-dlc-preparation-measured-v01-menu-evidence-v01-lifecycle-v01-space-v01-lookup-v01.py":
-        "81bea8efb8ce5a61cd99ab2b725f89acabaa9ebb4d9c506be6e623ae6707d8cd",
+        "ec23eeb3da28761452afd999bbe4e512414de15b474eef8bac16b4e3cb1f6ab6",
     "gcm-platform-content-service-v03-measured-v01-menu-evidence-v01-space-v01-lookup-v01.py":
-        "2b9ab6a2bdad2e235e82de9dccc8f692dfc5d183dc056b6b8206ac102ba2d79b",
+        "02dacd7841fae0b6b45617f1072c5cf958b67d3734fd2f7bd3fdabdcce8f6d8d",
 }
 
 
@@ -103,7 +103,7 @@ import importlib.util
 import sys
 from pathlib import Path
 path, base, source, work = map(Path, sys.argv[1:])
-if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "81bea8efb8ce5a61cd99ab2b725f89acabaa9ebb4d9c506be6e623ae6707d8cd":
+if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != "ec23eeb3da28761452afd999bbe4e512414de15b474eef8bac16b4e3cb1f6ab6":
     raise ValueError("DLC preparation adapter changed")
 spec = importlib.util.spec_from_file_location("isolated_dlc_preparation", path)
 module = importlib.util.module_from_spec(spec)

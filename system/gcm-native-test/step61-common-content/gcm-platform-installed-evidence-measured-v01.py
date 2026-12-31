@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PINS = {
     "gcm-ps3-content-relationship-measured-v01.py":
-        "76d677c8cfbf874599db32aae3d346ee43c04f4f9a5344e2bdd4f0d090833b19",
+        "161dd25fb8dd52861f24aa88383ba1ad8604e88f1097a1edb6ec51bb5f4c1cd9",
     "gcm-ps3-installed-integrity-v02.py":
         "f381a992c80e1cb417e4c6a25cc06ca3fbd2b2b5ca70a6711d81ddfff7aa977c",
 }

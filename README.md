@@ -11,7 +11,7 @@ storage and external drives, without touching your original files.
 | | |
 |---|---|
 | Batocera | **44** stable, x86_64 (Xorg) and x86-64-v3 (Wayland/LabWC) |
-| Nintendo Switch | Eden, Ryujinx and Citron, and Emuendo (updates and DLC) |
+| Nintendo Switch | Eden, Eden Nightly, Citron, suyu, Ryujinx, Ryujinx Canary, Kenji-NX and Emuendo (updates and DLC) |
 | Nintendo Switch 2 | Lichii (updates and DLC for NUP games) |
 | PlayStation 4 | shadPS4 (updates and DLC) |
 | Other systems | RPCS3, Cemu, Vita3K and others: update management (varies by system) |
@@ -36,11 +36,15 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   frontend had no ScreenScraper at all. You can still enter your own ScreenScraper account in the scraper settings
   for your own daily quota, as on standard Batocera.
 
-- **Eden with the new Switch add-on.** The Switch add-on (now from the SBUA) moved Eden's settings from
-  `configs/yuzu` to `configs/eden` and its NAND to `/userdata/saves/switch/eden`, and no longer includes Citron, so
-  GCM listed Eden as NEEDS WORK and offered nothing for Eden games. GCM's Citron backend now works on Eden's
-  settings when there is no Citron, and Eden games get the Game Content Manager again (SUPPORTED VIA CITRON).
-  Ryujinx needed no change.
+- **All seven emulators of the new Switch add-on.** The Switch add-on (now from the SBUA) installs Eden, Eden
+  Nightly, Citron, suyu, Ryujinx, Ryujinx Canary and Kenji-NX, each with its own settings and NAND (for example
+  `configs/eden` and `/userdata/saves/switch/eden`), and no longer the shared `configs/yuzu`. GCM listed Eden as
+  NEEDS WORK and the others wrongly or not at all. Now every Switch game gets the Game Content Manager for the
+  emulator it is set to (its own choice in Advanced game options, else the Switch system's, else the default, Eden),
+  and GCM works on that emulator's files only: Eden, Eden Nightly, Citron and suyu through GCM's Citron backend,
+  Ryujinx, Ryujinx Canary and Kenji-NX through its Ryujinx backend. Installing an update for an Eden game puts it in
+  Eden, not in Citron. An emulator you have not started yet is listed with a note to start it once. Switch keys are
+  also found in `/userdata/bios/switch`, where the new add-on puts them.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
   Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
   for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and

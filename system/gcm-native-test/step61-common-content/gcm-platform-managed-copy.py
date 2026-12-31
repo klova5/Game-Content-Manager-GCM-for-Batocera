@@ -20,7 +20,7 @@ def load(path, expected):
 
 def prepare(base, source, system, content_type):
     store = load(ROOT / "gcm-platform-verification-store.py",
-        "851961927b00fe9166ee2bb28c7d583a552a032c05fd2c125549e4ebd031deaa")
+        "db3a582685467107304d00d268dd003c0a255391576c6f380f7ff05dccdd75b9")
     source = Path(source)
     if source.is_symlink():
         raise ValueError("Regular external source required")

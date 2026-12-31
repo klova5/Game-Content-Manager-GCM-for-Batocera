@@ -167,13 +167,25 @@ def verified_publication(package, identified):
         "native_display_disable_key": "External Files/Update v3.0.4",
     }
 
+
+def _gcm_switch(kind, default):
+    """GCM 5.0: the files of the Switch emulator this game uses (gcm_switch_instance.py), else `default`."""
+    try:
+        import os as _os, runpy as _runpy
+        path = _os.environ.get("GCM_SWITCH_INSTANCE",
+                               "/userdata/system/add-ons/game-content-manager/gcm_switch_instance.py")
+        return str(_runpy.run_path(path)[kind](default))
+    except Exception:
+        return default
+
+
 def check(application_id, progress=False):
     if application_id != "0100152000022000":
         raise ValueError("Game outside verified development profile")
 
     dependency = ROOT / "citron-package-verify.py"
     if hashlib.sha256(dependency.read_bytes()).hexdigest() != (
-        "b3e4337e547e9a47a73ce1b36a7569b3f9f9f8bf21495329bc1ed0c4b5130042"
+        "fd5c2d4eaa5d4b377164f175dc3360ec55ca17751db93479edc0362c379cdc7f"
     ):
         raise ValueError("Verifier dependency changed")
     spec = importlib.util.spec_from_file_location("citron_verify", dependency)
@@ -181,7 +193,7 @@ def check(application_id, progress=False):
     spec.loader.exec_module(module)
     parser, reader = module.dependencies()
 
-    config_path = Path(next((c for c in ("/userdata/system/configs/yuzu/qt-config.ini", "/userdata/system/configs/eden/qt-config.ini") if Path(c).is_file()), "/userdata/system/configs/yuzu/qt-config.ini"))
+    config_path = Path(_gcm_switch("yuzu_config", "/userdata/system/configs/yuzu/qt-config.ini"))
     config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
     config = QSettings(str(config_path), QSettings.IniFormat)
     config.setFallbacksEnabled(False)
