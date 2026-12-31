@@ -49,6 +49,8 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   frontend and waits until it is running, as switching GCM off in its own Services menu does; `batocera-services
   start GCM` then brings GCM back. Before, the stop was treated as a shutdown and left a black screen until a reboot.
   A shutdown or reboot still stops GCM without starting the standard frontend.
+- **No more duplicate scan buttons:** the update and DLC pages of PS3, Wii U, PS Vita, Xbox 360, 3DS and the other
+  consoles with their own scan showed SCAN SYSTEM and SCAN STATUS twice since 4.1; they show them once again.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
   Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
   for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and

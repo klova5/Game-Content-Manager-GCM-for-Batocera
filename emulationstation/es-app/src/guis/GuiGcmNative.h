@@ -3453,11 +3453,14 @@ static void gcmV33OpenDlcPage(
     const std::function<bool()> refreshAfterScan =
         [reopenPage]() -> bool { return reopenPage(""); };
 
-    if (gcmV61IsNativeFolder(emulator) || gcmV63IsExtraProvider(emulator))
+    // 5.0: an emulator with its own scan gets only its own SCAN SYSTEM / SCAN STATUS (4.1 showed the shared
+    // ones as well); Switch 2 also gets MANUAL INSTALL
+    const bool ownScan = gcmV61IsNativeFolder(emulator) || gcmV63IsExtraProvider(emulator);
+    if (ownScan)
         gcmV61AddNativeScanActions(window, page, rom, emulator, "dlc", [refreshAfterScan](const std::string&) { return refreshAfterScan(); });
     if (gcmV80IsSwitch2(emulator))
         gcmV82AddManualInstall(window, page, rom, emulator, "dlc", [refreshAfterScan]() { return refreshAfterScan(); });
-    else
+    else if (!ownScan)
     gcmV34AddScanActions(
         window, page, rom, emulator, refreshAfterScan
     );
@@ -5489,11 +5492,14 @@ static void gcmV3OpenPage(
             return true;
         };
 
-    if (gcmV61IsNativeFolder(emulator) || gcmV63IsExtraProvider(emulator))
+    // 5.0: an emulator with its own scan gets only its own SCAN SYSTEM / SCAN STATUS (4.1 showed the shared
+    // ones as well); Switch 2 also gets MANUAL INSTALL
+    const bool ownScan = gcmV61IsNativeFolder(emulator) || gcmV63IsExtraProvider(emulator);
+    if (ownScan)
         gcmV61AddNativeScanActions(window, page, rom, emulator, type, [refreshAfterScan](const std::string&) { return refreshAfterScan(); });
     if (gcmV80IsSwitch2(emulator))
         gcmV82AddManualInstall(window, page, rom, emulator, type, [refreshAfterScan]() { return refreshAfterScan(); });
-    else
+    else if (!ownScan)
     gcmV34AddScanActions(
         window, page, rom, emulator, refreshAfterScan
     );
