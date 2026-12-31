@@ -437,7 +437,7 @@ def job_module():
  path=ROOT/'gcm-global-update-jobs-v01.py';expected=JOB_SHA
  if any(p.is_symlink() for p in (path,*path.parents)) or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:raise ValueError('Shared update job transport changed')
  s=importlib.util.spec_from_file_location('gcm_update_jobs',path);module=importlib.util.module_from_spec(s);s.loader.exec_module(module);return module
-JOB_SHA='5c6196c8a4a202df7fdd25538a42411d9f77c33e00050b7d8353e484bf0b918a'
+JOB_SHA='d92e8f2b27ea199f44740e8d95966ed9a0f20ee9f5210c885fbd1efa631a4b67'
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('action',nargs='?',default='menu',choices=('import','list','details','install','recover','menu','remove-api'))

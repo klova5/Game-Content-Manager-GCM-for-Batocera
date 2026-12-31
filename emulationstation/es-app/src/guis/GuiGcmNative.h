@@ -1603,7 +1603,7 @@ static std::string gcmV35ScanCommand(
     const std::string& action)
 {
     const bool pickedDrives =
-        (action.rfind("start deep ", 0) == 0 || action.rfind("start both ", 0) == 0) &&
+        (action.rfind("start deep ", 0) == 0 || action.rfind("start both ", 0) == 0 || action.rfind("start path ", 0) == 0) &&
         action.size() > 11 &&
         action.find_first_not_of("0123456789abcdef,", 11) == std::string::npos;
     if (action != "status" &&
@@ -1745,6 +1745,131 @@ static void gcmV50PickScanDrives(Window* window, const std::string& listCommand,
     window->pushGui(picker);
 }
 
+// GCM 5.0 MANUAL SCAN: pick a drive, browse its folders, and scan one file or folder.
+static const char* GCM_V50_BATCH =
+    "/userdata/system/gcm-native-test/step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py";
+
+// Sits in each browser page's first row: its destructor tells the browser that the page is gone
+// (B deletes a page), so the browser never closes a page twice.
+class GcmV50PageGuard : public TextComponent
+{
+public:
+    GcmV50PageGuard(Window* window, const std::function<void()>& gone)
+        : TextComponent(window, "", ThemeData::getMenuTheme()->Text.font, ThemeData::getMenuTheme()->Text.color), mGone(gone) {}
+    ~GcmV50PageGuard() { if (mGone) mGone(); }
+private:
+    std::function<void()> mGone;
+};
+
+static std::string gcmV50FromHex(const std::string& hex)
+{
+    std::string out;
+    for (size_t i = 0; i + 1 < hex.size(); i += 2)
+        out += (char) std::stoi(hex.substr(i, 2), nullptr, 16);
+    return out;
+}
+
+typedef std::shared_ptr<std::vector<GuiSettings*>> GcmV50Stack;
+
+static std::shared_ptr<GcmV50PageGuard> gcmV50Guard(Window* window, const GcmV50Stack& stack, GuiSettings* page)
+{
+    stack->push_back(page);
+    return std::make_shared<GcmV50PageGuard>(window, [stack, page]()
+    {
+        for (auto it = stack->begin(); it != stack->end(); ++it) if (*it == page) { stack->erase(it); break; }
+    });
+}
+
+static void gcmV50BrowseFolder(Window* window, const std::string& emulator, const std::string& hexPath,
+    const GcmV50Stack& stack, const std::function<void(const std::string&)>& scan)
+{
+    const auto output = gcmV35RunTool("python3 -B " + gcmV3Quote(GCM_V50_BATCH) + " browse --emulator "
+        + gcmV3Quote(emulator) + " --path " + gcmV3Quote(hexPath));
+    if (output.rfind("ERROR\t", 0) == 0)
+    {
+        window->pushGui(new GuiMsgBox(window, gcmV61DialogText(output.substr(6)), _("OK")));
+        return;
+    }
+    auto page = new GuiSettings(window, _("MANUAL SCAN"));
+    page->addWithLabel(gcmV50FromHex(hexPath), gcmV50Guard(window, stack, page));
+    bool any = false;
+    std::istringstream lines(output); std::string line;
+    while (std::getline(lines, line))
+    {
+        std::vector<std::string> f; std::istringstream fields(line); std::string part;
+        while (std::getline(fields, part, '\t')) f.push_back(part);
+        if (f.size() < 3 || (f[0] != "DIR" && f[0] != "FILE")) continue;
+        if (f[1].empty() || f[1].find_first_not_of("0123456789abcdef") != std::string::npos) continue;
+        const std::string hex = f[1], name = f[2];
+        any = true;
+        if (f[0] == "DIR")
+        {
+            // a folder asks first, so the list itself only holds folders and files
+            page->addEntry(name, true, [window, emulator, hex, name, stack, scan]()
+            {
+                window->pushGui(new GuiMsgBox(window, std::string(_("FOLDER")) + ": " + name + "\n\n"
+                    + _("SCAN THIS FOLDER (AND THE FOLDERS IN IT), OR OPEN IT?"),
+                    _("SCAN FOLDER"), [scan, hex]() { scan(hex); },
+                    _("BROWSE FOLDER"), [window, emulator, hex, stack, scan]() { gcmV50BrowseFolder(window, emulator, hex, stack, scan); },
+                    _("CANCEL"), nullptr));
+            });
+        }
+        else
+        {
+            page->addWithLabel(name, gcmV3Value(window, f.size() > 3 ? f[3] : ""), false, [window, hex, name, scan]()
+            {
+                window->pushGui(new GuiMsgBox(window, std::string(_("SCAN THIS FILE?")) + "\n\n" + name,
+                    _("SCAN"), [scan, hex]() { scan(hex); }, _("CANCEL"), nullptr));
+            });
+        }
+    }
+    if (!any) page->addEntry(_("NO FOLDERS OR UPDATE FILES HERE"));
+    window->pushGui(page);
+}
+
+// drivesCommand prints DRIVE<TAB>hex(path)<TAB>shown name (the DEEP SCAN list); onScan gets the picked path in hex.
+static void gcmV50ManualScan(Window* window, const std::string& drivesCommand, const std::string& emulator,
+    const std::function<void(const std::string&)>& onScan)
+{
+    const auto output = gcmV35RunTool(drivesCommand);
+    auto stack = std::make_shared<std::vector<GuiSettings*>>();
+    // Scanning first closes every page of the browser. It always runs from a pop-up's button, never from a
+    // browser row, so deleting the pages cannot delete the code that is running.
+    auto scan = [stack, onScan](const std::string& hex)
+    {
+        const auto pages = *stack;
+        stack->clear();
+        for (auto it = pages.rbegin(); it != pages.rend(); ++it) (*it)->close();
+        onScan(hex);
+    };
+    std::vector<std::pair<std::string, std::string>> drives;
+    std::istringstream lines(output); std::string line;
+    while (std::getline(lines, line))
+    {
+        if (line.rfind("DRIVE\t", 0) != 0) continue;
+        const auto a = line.find('\t', 6);
+        if (a == std::string::npos) continue;
+        const auto hex = line.substr(6, a - 6);
+        if (hex.empty() || hex.find_first_not_of("0123456789abcdef") != std::string::npos) continue;
+        drives.push_back({hex, line.substr(a + 1)});
+    }
+    if (drives.empty())
+    {
+        window->pushGui(new GuiMsgBox(window, output.rfind("ERROR\t", 0) == 0 ? gcmV61DialogText(output.substr(6))
+            : _("NO DRIVES FOUND"), _("OK")));
+        return;
+    }
+    auto list = new GuiSettings(window, _("MANUAL SCAN: DRIVE"));
+    list->addWithLabel(_("CHOOSE THE DRIVE TO BROWSE"), gcmV50Guard(window, stack, list));
+    for (const auto& drive : drives)
+    {
+        const auto hex = drive.first;
+        list->addEntry(drive.second, true, [window, emulator, hex, stack, scan]()
+            { gcmV50BrowseFolder(window, emulator, hex, stack, scan); });
+    }
+    window->pushGui(list);
+}
+
 static void gcmV34AddScanActions(
     Window* window,
     GuiSettings* page,
@@ -1766,7 +1891,7 @@ static void gcmV34AddScanActions(
     scanRow.addElement(label, false);
 
     scanRow.makeAcceptInputHandler(
-        [window, label]()
+        [window, label, emulator]()
         {
             const bool wasCancelLabel =
                 label->showsCancelScan();
@@ -1822,7 +1947,8 @@ static void gcmV34AddScanActions(
                 window,
                 _("SELECT SCAN TYPE\n\n"
                   "FAST SCAN searches the usual game folders on every drive. "
-                  "DEEP SCAN searches all of the drives you choose next."),
+                  "DEEP SCAN searches all of the drives you choose next. "
+                  "MANUAL SCAN lets you pick the file or folder yourself."),
                 _("FAST SCAN"),
                 [window, label]()
                 {
@@ -1851,8 +1977,8 @@ static void gcmV34AddScanActions(
                             label->refreshLabel();
                         });
                 },
-                _("FAST + DEEP"),
-                [window, label]()
+                _("MANUAL SCAN"),
+                [window, label, emulator]()
                 {
                     if (gcmV35ScanActive())
                     {
@@ -1860,11 +1986,11 @@ static void gcmV34AddScanActions(
                         label->refreshLabel();
                         return;
                     }
-                    gcmV50PickScanDrives(window, "python3 " + gcmV3Quote(
+                    gcmV50ManualScan(window, "python3 " + gcmV3Quote(
                         "/userdata/system/gcm-native-test/v34-development/v35-native-development/gcm-v35-full-scan.py") + " drives",
-                        [window, label](const std::string& picked)
+                        emulator, [window, label](const std::string& picked)
                         {
-                            gcmV35ShowScanResponse(window, "start both " + picked);
+                            gcmV35ShowScanResponse(window, "start path " + picked);
                             label->refreshLabel();
                         });
                 }
@@ -2771,7 +2897,7 @@ static void gcmV61AddNativeScanActions(Window* window, GuiSettings* page,
                 std::string tokens;
                 std::istringstream list(picked); std::string hex;
                 while (std::getline(list, hex, ','))
-                { if (!tokens.empty()) tokens += ","; tokens += "drive:" + hex; }
+                { if (!tokens.empty()) tokens += ","; tokens += (mode == "path" ? "path:" : "drive:") + hex; }
                 const std::string type = "native:scan-" + mode + ":" + kind + ":" + tokens;
                 const auto reply = gcmV35BatchRun(rom, emulator, "start", "", type);
                 if (gcmV35BatchField(reply, "STATUS") != "RUNNING")
@@ -2783,17 +2909,20 @@ static void gcmV61AddNativeScanActions(Window* window, GuiSettings* page,
                 label->watch(gcmV35BatchField(reply, "ID"));
             };
             if (mode == "fast") { begin(""); return; }
-            gcmV50PickScanDrives(window, "python3 -B " + gcmV3Quote(gcmV63IsExtraProvider(emulator)
-                ? "/userdata/system/gcm-native-test/step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py"
-                : gcmV80NativeScript(emulator)) + " drives", begin);
+            const std::string drives = "python3 -B " + gcmV3Quote(gcmV63IsExtraProvider(emulator)
+                ? std::string(GCM_V50_BATCH) : gcmV80NativeScript(emulator)) + " drives";
+            // MANUAL SCAN: pick the file or folder; DEEP SCAN: pick the drives
+            if (mode == "path") gcmV50ManualScan(window, drives, emulator, begin);
+            else gcmV50PickScanDrives(window, drives, begin);
         };
         window->pushGui(new GuiMsgBox(window,
             _("SELECT SCAN TYPE\n\n"
               "FAST SCAN searches the usual game folders on every drive. "
-              "DEEP SCAN searches all of the drives you choose next."),
+              "DEEP SCAN searches all of the drives you choose next. "
+              "MANUAL SCAN lets you pick the file or folder yourself."),
             _("FAST SCAN"), [choose]() { choose("fast"); },
             _("DEEP SCAN"), [choose]() { choose("deep"); },
-            _("FAST + DEEP"), [choose]() { choose("both"); }));
+            _("MANUAL SCAN"), [choose]() { choose("path"); }));
     });
     gcmV34AddRightAction(window, page, _("SCAN STATUS"), [window, rom, emulator, kind, statusType, refreshed]()
     {

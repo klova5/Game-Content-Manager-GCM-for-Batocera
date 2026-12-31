@@ -55,6 +55,12 @@ def selected_drives(tokens):
  picked={bytes.fromhex(t[6:]).decode('utf-8') for t in tokens or [] if t.startswith('drive:')}
  return picked or None
 
+def manual_targets(tokens):
+ """MANUAL SCAN: the file or folder picked in the browser (tokens path:<hex path>)."""
+ out=[Path(bytes.fromhex(t[5:]).decode('utf-8')) for t in tokens or [] if t.startswith('path:')]
+ if not out or any(not p.is_absolute() or '..' in p.parts for p in out):raise ValueError('Choose a file or folder to scan')
+ return out
+
 def scan_roots(m,e,mode,drives=None):
  n=m.native();n.COMMON=m.COMMON;n.SYSTEM=m.SYSTEM
  n.SYSTEM_ALIASES.update({'xenia':('xbox360','xenia'),'azahar':('3ds','azahar','citra'),'dolphin':('wii','dolphin'),'ppsspp':('psp','ppsspp')})
@@ -83,16 +89,20 @@ def candidate(m,s,path):
 
 def scan(m,d):
  w=workflow();s=d['scope'];e=s['emulator'];found={};seen=set();visited=0;warnings=[]
- modes=('fast','deep') if d['operation']=='scan-both' else (d['operation'][5:],)
+ manual=d['operation']=='scan-path';rejected=[]
+ modes=('manual',) if manual else ('fast','deep') if d['operation']=='scan-both' else (d['operation'][5:],)
  if not w.profile_module().CAPABILITIES[e]['update']:modes=()
  for mode in modes:
-  for top in scan_roots(m,e,mode,selected_drives(d.get('tokens'))):
+  for top in (manual_targets(d.get('tokens')) if manual else scan_roots(m,e,mode,selected_drives(d.get('tokens')))):
+   if manual and not top.exists():rejected.append('Not found: '+str(top));continue
    m.safe(top);report(m,d,mode.upper()+' SCAN '+str(top));cancelled(m,d)
    def problem(exc):warnings.append(str(exc)[:200])
-   for directory,dirs,files in os.walk(top,followlinks=False,onerror=problem):
+   single=top.is_file();found_before=len(found)
+   walker=[(str(top.parent),[],[top.name])] if single else os.walk(top,followlinks=False,onerror=problem)
+   for directory,dirs,files in walker:
     cancelled(m,d);path=m.safe(directory);visited+=1
     if visited>200000:raise ValueError('Directory limit reached; previous index retained')
-    depth=len(path.relative_to(top).parts)
+    depth=0 if single else len(path.relative_to(top).parts)
     dirs[:]=[name for name in sorted(dirs) if not name.startswith('.') and not (path/name).is_symlink() and not (path==m.SYSTEM and name in ('system','saves','screenshots','bios','music','cheats'))]
     if depth>=32:dirs[:]=[];warnings.append('Scan depth limit reached')
     for name in files:
@@ -100,10 +110,22 @@ def scan(m,d):
      if source.is_symlink() or str(source) in seen:continue
      seen.add(str(source))
      try:row=candidate(m,s,source)
-     except (ValueError,OSError):continue
+     except (ValueError,OSError) as exc:
+      if single:rejected.append(name+': '+str(exc))
+      continue
      if row:found[row['token']]=row
+     elif single:rejected.append(name+': not an update for this game')
      if len(found)>100:raise ValueError('More than 100 update candidates; previous index retained')
     if visited%50==0:report(m,d,mode.upper()+' SCAN '+str(top),visited,0)
+   if manual and len(found)==found_before and not single:rejected.append('No update for this game in '+str(top))
+ if manual:
+  # MANUAL SCAN adds to the last scan's results instead of replacing them
+  if not found:raise ValueError('NOTHING FOUND: '+('; '.join(rejected)[:1000] or 'Nothing found'))
+  try:
+   old=m.read(index_path(m,s))
+   if old.get('scope')==s:
+    for c in old.get('candidates',[]):found.setdefault(c['token'],c)
+  except Exception:pass  # no earlier results
  # Always enumerate the selected game's retained copies and uninstall journals;
  # recovery stores are never traversed as ordinary storage.
  retained=m.retained_journals(s['rom'],e);local=w.catalog(m,s['rom'],e)
@@ -208,7 +230,7 @@ def prepare_cia(m,w,s,row):
 
 def start(m,s,operation,tokens,confirmed):
  if confirmed is not True:raise ValueError('Explicit update job confirmation required')
- if operation not in ('scan-fast','scan-deep','scan-both','prepare'):raise ValueError('Unsupported shared update job')
+ if operation not in ('scan-fast','scan-deep','scan-both','scan-path','prepare'):raise ValueError('Unsupported shared update job')
  if len(tokens)>32 or len(tokens)!=len(set(tokens)):raise ValueError('Select up to 32 unique updates')
  with m.lock():
   m.idle()
@@ -260,7 +282,7 @@ def recover_job(m,identifier,confirmed=False):
   path=location(m,identifier)
   with state_lock(path):
    d=m.read(path)
-   if d.get('schema')!=SCHEMA or d.get('operation') not in ('scan-fast','scan-deep','scan-both','prepare'):raise ValueError('Unknown shared update job')
+   if d.get('schema')!=SCHEMA or d.get('operation') not in ('scan-fast','scan-deep','scan-both','scan-path','prepare'):raise ValueError('Unknown shared update job')
    if d.get('boot_id')==boot() and d.get('process_start') and owner(d.get('pid'))==d['process_start']:raise ValueError('The update worker is still running')
    d.update(status='ERROR',phase='RECOVERY ASSESSED',error='Interrupted worker cleared; previous index and copied files preserved',recovery_required=False);atom(m,path,d)
  return d

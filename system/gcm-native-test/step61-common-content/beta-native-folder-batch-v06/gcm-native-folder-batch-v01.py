@@ -7,7 +7,7 @@ COMMON=ROOT.parent
 SYSTEM=Path('/userdata')
 PROVIDER_SHA='3b5fbb627ec31ba690e129dfff8b807d5573fc6c1881593ebc112bc45df3841b'
 SCHEMA='GCM_NATIVE_FOLDER_JOB_V1'
-OPS=('prepare','install','apply','uninstall','enable','disable','recover','scan-fast','scan-deep','scan-both')
+OPS=('prepare','install','apply','uninstall','enable','disable','recover','scan-fast','scan-deep','scan-both','scan-path')
 
 def module():
  path=ROOT/'gcm-native-folder-actions-beta-v01.py'
@@ -293,6 +293,42 @@ def drive_rows(paths):
   rows.append('DRIVE\t'+p.encode('utf-8').hex()+'\t'+''.join(c if ord(c)>=32 else ' ' for c in shown))
  return rows
 
+# GCM 5.0 MANUAL SCAN: the file types each console's updates come in (None: every file; empty: folders only)
+SWITCH_TYPES=('.nsp','.nsz')  # the Switch scanner reads XCI only when GCM_SWITCH_SCAN_XCI is on
+BROWSE_TYPES={'rpcs3':('.pkg',),'cemu':(),'vita3k':(),'azahar':('.cia',),'xenia':None,'lichii':('.nup',),'lichii-366':('.nup',)}
+HIDDEN_USERDATA=('system','saves','screenshots','music','bios','cheats')
+
+def browse_rows(emulator,raw):
+ """MANUAL SCAN's file browser: DIR/FILE<TAB>hex(path)<TAB>name[<TAB>size] for one folder of a mounted drive."""
+ folder=Path(bytes.fromhex(raw).decode('utf-8'))
+ if not folder.is_absolute() or '..' in folder.parts:raise ValueError('Invalid folder')
+ drives=[Path(m) for m in mounted_storage()]
+ if not any(folder==m or m in folder.parents for m in drives):raise ValueError('Not on a mounted drive: '+str(folder))
+ if folder.is_symlink() or not folder.is_dir():raise ValueError('Folder not found: '+str(folder))
+ types=BROWSE_TYPES.get(emulator,SWITCH_TYPES);dirs=[];files=[]
+ with os.scandir(folder) as it:
+  for e in it:
+   if e.name.startswith('.') or e.is_symlink():continue
+   if folder==SYSTEM and e.name in HIDDEN_USERDATA:continue
+   try:
+    if e.is_dir():dirs.append(e)
+    elif e.is_file() and (types is None or e.name.lower().endswith(types)):files.append(e)
+   except OSError:continue
+ rows=[]
+ for e in sorted(dirs,key=lambda e:e.name.lower()):rows.append('DIR\t'+e.path.encode('utf-8').hex()+'\t'+clean(e.name))
+ for e in sorted(files,key=lambda e:e.name.lower()):
+  try:size=e.stat().st_size
+  except OSError:size=0
+  shown='%.1f GB'%(size/1e9) if size>=1e9 else '%.0f MB'%(size/1e6) if size>=1e6 else '%d KB'%max(1,size//1000)
+  rows.append('FILE\t'+e.path.encode('utf-8').hex()+'\t'+clean(e.name)+'\t'+shown)
+ return rows
+
+def manual_targets(tokens):
+ """MANUAL SCAN: the file or folder picked in the browser (tokens path:<hex path>)."""
+ out=[Path(bytes.fromhex(t[5:]).decode('utf-8')) for t in tokens or [] if t.startswith('path:')]
+ if not out or any(not p.is_absolute() or '..' in p.parts for p in out):raise ValueError('Choose a file or folder to scan')
+ return out
+
 def selected_drives(tokens):
  """GCM 5.0: drives picked for DEEP SCAN (tokens drive:<hex path>); None = no choice made (all drives)."""
  picked={bytes.fromhex(t[6:]).decode('utf-8') for t in tokens or [] if t.startswith('drive:')}
@@ -330,18 +366,27 @@ def retained_scan_candidates(s,p):
     except (ValueError,OSError):continue
     yield candidate,binding,'restore:'+journal.stem,len(meta.get('tokens',[]))
 
+class ManualNothingFound(ValueError):
+ """MANUAL SCAN found nothing usable in the picked file or folder; the message says why."""
+
 def scan(d):
  s=d['scope'];p=provider(s['emulator']);roots=scan_roots(s);found={};visited=0;seen=set();partial=[];completed_fast=[]
  base_identity=p.inventory.identity(s['rom'],s['emulator'],SYSTEM)
  original_identity=p.inventory.identity
  p.inventory.identity=lambda rom,emulator,system_root: base_identity if str(rom)==s['rom'] and emulator==s['emulator'] else original_identity(rom,emulator,system_root)
  def problem(error):partial.append(str(error)[:240])
- for mode,top in scan_plan(s,d['operation'],roots,selected_drives(d.get('tokens'))):
-  if not top.exists():continue
+ manual=d['operation']=='scan-path';rejected=[]
+ plan=[('manual',t) for t in manual_targets(d.get('tokens'))] if manual else scan_plan(s,d['operation'],roots,selected_drives(d.get('tokens')))
+ for mode,top in plan:
+  if not top.exists():
+   if manual:rejected.append('Not found: '+str(top))
+   continue
   p.worker.safe(top)
-  warnings_before=len(partial)
+  warnings_before=len(partial);found_before=len(found)
+  single=top.is_file()
   d['phase']=mode.upper()+' SCAN '+str(top);save_owned(d)
-  for directory,dirs,files in os.walk(top,followlinks=False,onerror=problem):
+  walker=[(str(top.parent),[],[top.name])] if single else os.walk(top,followlinks=False,onerror=problem)
+  for directory,dirs,files in walker:
    visited+=1
    if visited>200000:partial.append('Directory limit reached');break
    path=p.worker.safe(directory)
@@ -350,11 +395,12 @@ def scan(d):
    if json.loads(job_path.read_text()).get('cancel_requested'):raise InterruptedError('Scan cancelled; previous index preserved')
    dirs[:]=[n for n in sorted(dirs) if not n.startswith('.') and not (path/n).is_symlink()
     and not (top==SYSTEM and path==SYSTEM and n in ('system','saves','screenshots','music','bios','cheats'))]
-   depth=len(path.relative_to(top).parts)
+   depth=0 if single else len(path.relative_to(top).parts)
    if mode=='deep' and path in completed_fast:dirs[:]=[];continue
    if depth>=32:dirs[:]=[];partial.append('Scan depth limit reached')
    source=None
-   if s['emulator']=='cemu' and path.name=='meta' and 'meta.xml' in files:source=path.parent
+   if single:pass
+   elif s['emulator']=='cemu' and path.name=='meta' and 'meta.xml' in files:source=path.parent
    elif s['emulator']=='vita3k' and path.name=='sce_sys' and 'param.sfo' in files:source=path.parent
    elif s['emulator']=='rpcs3' and 'PARAM.SFO' in files:source=path
    if s['emulator']=='rpcs3' and s['kind']=='update':
@@ -365,9 +411,13 @@ def scan(d):
      seen.add(str(f))
      try:
       with open(f,'rb') as h:head=h.read(0x60)
-      if head[:4]!=b'\x7fPKG' or head[0x37:0x40].decode('ascii','replace')!=base_identity['application_id']:continue
+      if head[:4]!=b'\x7fPKG':raise ValueError('not a PS3 package')
+      other=head[0x37:0x40].decode('ascii','replace')
+      if other!=base_identity['application_id']:raise ValueError('this package is for %s, not %s'%(other,base_identity['application_id']))
       b=p.source(s['rom'],f,s['kind'])
-     except (ValueError,OSError,UnicodeError):continue
+     except (ValueError,OSError,UnicodeError) as exc:
+      if single:rejected.append(name+': '+str(exc))
+      continue
      token='external:'+hashlib.sha256(json.dumps(b,sort_keys=True).encode()).hexdigest()
      found[token]={'token':token,'source':str(f),'binding':b}
      if len(found)>100:raise ValueError('More than 100 matching updates; previous index preserved')
@@ -382,6 +432,8 @@ def scan(d):
    if source is not None and path.name in ('meta','sce_sys'):dirs[:]=[]
    if visited%50==0:progress(d,mode.upper()+' SCAN '+str(top),0,0)
   if mode=='fast' and len(partial)==warnings_before:completed_fast.append(top)
+  if manual and len(found)==found_before and not any(r.startswith(top.name+': ') for r in rejected):
+   rejected.append('No %s for this game in %s'%('update' if s['kind']=='update' else 'DLC',top))
   if visited>200000:break
  if s['kind']=='update':
   for candidate,binding,restore_token,restore_count in retained_scan_candidates(s,p):
@@ -397,6 +449,15 @@ def scan(d):
    token='imported:'+record['item_id']
    found[token]={'token':token,'source':str(candidate),'binding':binding,'origin':'IMPORTED_UNINSTALLED_UPDATE','managed_token':'folder:'+record['item_id']}
    if len(found)>100:raise ValueError('More than 100 matching folders; previous index preserved')
+ if manual:
+  # MANUAL SCAN adds to the last scan's results instead of replacing them
+  if not any(str(c['source'])==str(t) or str(c['source']).startswith(str(t).rstrip('/')+'/') for t in manual_targets(d.get('tokens')) for c in found.values()):
+   raise ManualNothingFound('; '.join(rejected)[:1000] or 'Nothing found')
+  try:
+   old=read(index_path(s))
+   if old.get('scope')==s:
+    for c in old.get('candidates',[]):found.setdefault(c['token'],c)
+  except Exception:pass  # no earlier results
  if scope(s['rom'],s['emulator'],s['kind'])!=s:raise ValueError('Game/storage changed during scan')
  atom(index_path(s),{'scope':s,'candidates':list(found.values()),'directories':visited,'partial':partial,'created_epoch':time.time()})
  d.update(scan_directories=visited,scan_matches=len(found),scan_warnings=partial)
@@ -445,7 +506,8 @@ def worker(job_id):
             error='; '.join(warnings[:4])[:1200] if warnings else '')
   except Exception as exc:
    pending=any(read(f).get('pending') for f in (provider(d['scope']['emulator']).state/'items').glob('*/record.json'))
-   d.update(status='ERROR',phase='CANCELLED' if isinstance(exc,InterruptedError) else 'STOPPED',error=(str(exc)+'; '+str(d['complete'])+'/'+str(d['total'])+' items completed')[:1200],recovery_required=bool(pending or d.get('mutation_started')))
+   if isinstance(exc,ManualNothingFound):d.update(status='ERROR',phase='NOTHING FOUND',error=str(exc)[:1200],recovery_required=False)
+   else:d.update(status='ERROR',phase='CANCELLED' if isinstance(exc,InterruptedError) else 'STOPPED',error=(str(exc)+'; '+str(d['complete'])+'/'+str(d['total'])+' items completed')[:1200],recovery_required=bool(pending or d.get('mutation_started')))
   save_owned(d)
  return 0 if d['status']=='PASS' else 1
 
@@ -526,13 +588,14 @@ def menu(args):
  else:raise ValueError('Unsupported native folder menu operation')
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('action',nargs='?',choices=('start','status','worker','cancel','capabilities','drives'))
- p.add_argument('--rom');p.add_argument('--emulator');p.add_argument('--type',choices=('update','dlc'),default='update')
+ p=argparse.ArgumentParser();p.add_argument('action',nargs='?',choices=('start','status','worker','cancel','capabilities','drives','browse'))
+ p.add_argument('--rom');p.add_argument('--emulator');p.add_argument('--path');p.add_argument('--type',choices=('update','dlc'),default='update')
  p.add_argument('--mode');p.add_argument('--operation',choices=OPS+('scan',));p.add_argument('--tokens',default='');p.add_argument('--token',default='')
  p.add_argument('--action',dest='menu_action');p.add_argument('--job-id');p.add_argument('--confirm',action='store_true');p.add_argument('--wire',default='BATCH',choices=('BATCH','ACTION','INSTALL'))
  args=p.parse_args()
  if args.action=='worker':return worker(args.job_id)
  if args.action=='drives':print('\n'.join(drive_rows(mounted_storage())));return
+ if args.action=='browse':print('\n'.join(browse_rows(args.emulator or '',args.path or '')) or 'EMPTY');return
  if args.mode:
   args.action=args.menu_action;menu(args);return
  if args.action=='capabilities':print('CAPABILITY\tUNINSTALL_DLC\t'+str(int(args.emulator in ('cemu','vita3k'))));return

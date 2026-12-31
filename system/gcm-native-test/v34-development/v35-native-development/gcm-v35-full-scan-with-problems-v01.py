@@ -21,7 +21,7 @@ LOG = WORK / "v35-scan-worker.log"
 CONTROL_LOCK = WORK / "v35-scan-control.lock"
 SCAN_LOCK = Path("/tmp/gcm-v34-full-scan.lock")
 
-MODES = {"fast", "deep", "both"}
+MODES = {"fast", "deep", "both", "path"}  # path: GCM 5.0 MANUAL SCAN of one picked file or folder
 ACTIVE = {"starting", "running", "cancelling"}
 BOOT_ID = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
 
@@ -305,6 +305,11 @@ def start(mode, drives=None):
         raise ValueError("Choose fast, deep, or both")
     # GCM 5.0: DEEP SCAN only on the drives picked for it (hex paths); none given = every drive
     drives = sorted({bytes.fromhex(d).decode("utf-8") for d in (drives or "").split(",") if d}) or None
+    targets = None
+    if mode == "path":
+        targets, drives = drives, None
+        if not targets or any(not t.startswith("/") or "/../" in t + "/" for t in targets):
+            raise ValueError("Choose a file or folder to scan")
 
     with CONTROL_LOCK.open("a+") as control:
         fcntl.flock(control, fcntl.LOCK_EX)
@@ -330,6 +335,7 @@ def start(mode, drives=None):
                 "phase": "STARTING",
                 "mode": mode,
                 "drives": drives,
+                "targets": targets,
                 "boot_id": BOOT_ID,
                 "started": time.time(),
                 "pid": 0,
@@ -642,11 +648,21 @@ def worker(mode, job_id):
             ):
                 return 1
 
-        if mode in ("deep", "both"):
+        if mode in ("deep", "both", "path"):
             if not update(data, phase="DEEP INDEX"):
                 return 1
 
-            if mode == "deep":
+            if mode == "path":
+                # MANUAL SCAN: the deep index runs on the picked file or folder only (find accepts either)
+                targets = data.get("targets") or []
+                missing = [t for t in targets if not Path(t).exists()]
+                if missing:
+                    raise ValueError("Not found: " + ", ".join(missing))
+                gcm.fast_scan_roots = lambda system: [
+                    {"path": Path(t), "fast_roots": [], "device": ""} for t in targets
+                ]
+                update(data, mounts=list(targets))
+            elif mode == "deep":
                 original = gcm._deep_find_command
 
                 def all_roots(
@@ -701,6 +717,9 @@ def worker(mode, job_id):
             ):
                 return 1
 
+            if mode == "path" and not result.get("candidates"):
+                failures.append({"path": ", ".join(data.get("targets") or []),
+                                 "status": "no Switch update or DLC package (.nsp/.nsz) found"})
             update(
                 data,
                 state="partial" if failures or before.get("errors") or after.get("errors") else "complete",

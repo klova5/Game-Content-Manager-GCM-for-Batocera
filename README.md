@@ -58,6 +58,11 @@ Release `GCM-v5.0`, for Batocera 44 stable.
 - **DEEP SCAN: choose the drives.** Picking DEEP SCAN (or FAST + DEEP) now lists every mounted drive with an on/off
   switch; only the drives switched on are searched, so the whole system is searched only when every drive is on.
   FAST SCAN is unchanged, and now also looks in `<drive>/batocera-roms/<system>` (ROM folders kept on another drive).
+- **MANUAL SCAN:** SCAN SYSTEM's third button (it replaces FAST + DEEP; run FAST SCAN and then DEEP SCAN for that).
+  Pick a drive and browse it: the list shows its folders and only the file types that console's updates come in.
+  Selecting a folder asks SCAN FOLDER (that folder and the folders in it) or BROWSE FOLDER; selecting a file asks
+  "Scan this file?". What it finds is added to the earlier scan results; if the file or folder holds nothing for
+  this game, GCM says why (for example, which game a package is for). B goes back one folder.
 - **No more duplicate scan buttons:** the update and DLC pages of PS3, Wii U, PS Vita, Xbox 360, 3DS and the other
   consoles with their own scan showed SCAN SYSTEM and SCAN STATUS twice since 4.1; they show them once again.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own

@@ -1,7 +1,7 @@
 {
   "sha256": {
-    "gcm-global-update-workflow-v01.py": "8531e6e4577775c0c4c6e78ae4d6294900a1afdcc65b22972f24f87137f24d3b",
-    "gcm-global-update-jobs-v01.py": "5c6196c8a4a202df7fdd25538a42411d9f77c33e00050b7d8353e484bf0b918a",
+    "gcm-global-update-workflow-v01.py": "e8048a292c3e0a4695dc77c77ddda5d56a30baa1671060209bec5324f934e265",
+    "gcm-global-update-jobs-v01.py": "d92e8f2b27ea199f44740e8d95966ed9a0f20ee9f5210c885fbd1efa631a4b67",
     "gcm-global-update-remove-v01.py": "8796df7087b62c3c22f541ea1bb473b684c89010527e15704fdb585b511de6c4",
     "gcm-update-profiles-v01.py": "5809fee6b9c3622456c65f62ab784da7c2e2c6a3a932775e7cd03ae5626f31f4"
   }

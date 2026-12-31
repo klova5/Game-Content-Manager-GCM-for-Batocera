@@ -26,7 +26,7 @@ ROMS = P("/userdata/roms/switch2")
 LAUNCHER = P("/userdata/system/add-ons/switch2/eglantine/launch-eglantine.sh")
 INSPECTION = P("/userdata/system/add-ons/game-content-manager/content-inspection.json")
 SCHEMA = "GCM_SWITCH2_JOB_V1"
-OPS = ("prepare", "install", "apply", "uninstall", "enable", "disable", "recover", "forget", "scan-fast", "scan-deep", "scan-both")
+OPS = ("prepare", "install", "apply", "uninstall", "enable", "disable", "recover", "forget", "scan-fast", "scan-deep", "scan-both", "scan-path")
 COPY_KEPT = " (GCM copy kept)"
 EMULATORS = ("lichii", "lichii-366")
 LICHII_RUNNING = "eglantine/master/lichii/usr/bin/lichii"
@@ -325,6 +325,8 @@ def scan(d):
     game_path = Path(s["file"]).resolve()
     # GCM 5.0: DEEP SCAN covers only the drives picked for it (tokens drive:<hex path>); none picked = all
     picked = {bytes.fromhex(t[6:]).decode("utf-8") for t in d.get("tokens") or [] if t.startswith("drive:")}
+    if mode == "path":
+        return scan_path(d, s, cancelled, budget, game_path)
     for m in modes:
         for drive in mounted_drives():
             if m == "deep" and picked and str(drive) not in picked:
@@ -344,6 +346,48 @@ def scan(d):
     for kind in ("update", "dlc"):
         atom(index_path(dict(s, kind=kind)), {"game": s["game"], "candidates": [c for c in found.values() if c["kind"] == kind],
                                               "created": time.time(), "directories": budget[0]})
+    d["scan_matches"] = len(found)
+
+
+def scan_path(d, s, cancelled, budget, game_path):
+    """GCM 5.0 MANUAL SCAN: only the file or folder picked in the browser; adds to the last scan's results."""
+    targets = [Path(bytes.fromhex(t[5:]).decode("utf-8")) for t in d.get("tokens") or [] if t.startswith("path:")]
+    if not targets or any(not t.is_absolute() or ".." in t.parts for t in targets):
+        raise ValueError("Choose a file or folder to scan")
+    found, why = {}, []
+    for top in targets:
+        d["phase"] = "MANUAL SCAN " + str(top); save(d)
+        if top.is_file():
+            rows = []
+            try:
+                for p in describe(top):
+                    if p["kind"] in ("update", "dlc") and belongs(s["game"], p["title_id"]):
+                        rows.append((str(top), p["kind"], p["title_id"], p["version"], "package %d" % p["index"]))
+                if not rows:
+                    why.append(top.name + ": no update or DLC for this game in it")
+            except Exception as exc:
+                why.append(top.name + ": not a Switch 2 package (" + str(exc)[:120] + ")")
+        elif top.is_dir():
+            rows = candidates_in(top, s["game"], True, cancelled, budget)
+            if not rows:
+                why.append("No update or DLC for this game in " + str(top))
+        else:
+            rows = []; why.append("Not found: " + str(top))
+        for src, kind, tid, ver, how in rows:
+            if Path(src).resolve() == game_path:
+                continue
+            token = "external:" + hashlib.sha256(("%s|%s|%s|%d|%s" % (src, kind, tid, ver, how)).encode()).hexdigest()
+            found[token] = {"token": token, "source": src, "kind": kind, "title_id": tid, "version": ver, "how": how}
+    if not found:
+        raise ValueError("NOTHING FOUND: " + ("; ".join(why)[:1000] or "Nothing found"))
+    for kind in ("update", "dlc"):
+        path = index_path(dict(s, kind=kind))
+        try:
+            old = [c for c in read(path).get("candidates", []) if c.get("token") not in found]
+        except Exception:
+            old = []
+        atom(path, {"game": s["game"], "candidates": old + [c for c in found.values() if c["kind"] == kind],
+                    "created": time.time(), "directories": budget[0]})
     d["scan_matches"] = len(found)
 
 
