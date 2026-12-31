@@ -2747,7 +2747,13 @@ static void gcmV61AddNativeScanActions(Window* window, GuiSettings* page,
         if (gcmV35BatchField(current, "STATUS") == "RUNNING")
         {
             const auto id = gcmV35BatchField(current, "ID");
-            window->pushGui(new GuiMsgBox(window, _("CANCEL CURRENT SCAN?"), _("YES, CANCEL"), [window, id, emulator]()
+            // same look as the Switch scanner's SCAN SYSTEM
+            window->pushGui(new GuiMsgBox(window,
+                _("CANCEL CURRENT SCAN?\n\n"
+                  "Discovered files will be preserved. "
+                  "The active filesystem search will stop "
+                  "when cancellation completes."),
+                _("YES, CANCEL"), [window, id, emulator]()
             {
                 const auto response = gcmV35RunTool("python3 -B " + gcmV3Quote(gcmV63ScanJobPath(emulator))
                     + " cancel --job-id " + gcmV3Quote(id));
@@ -2756,37 +2762,38 @@ static void gcmV61AddNativeScanActions(Window* window, GuiSettings* page,
             return;
         }
         if (label->busy()) return;
-        auto modes = new GuiSettings(window, _("SCAN SYSTEM"));
-        for (const auto& choice : std::vector<std::pair<std::string, std::string>>{
-                {"fast", _("FAST SCAN")}, {"deep", _("DEEP SCAN")}, {"both", _("FAST SCAN + DEEP SCAN")}})
+        // mode: fast, deep or both; deep and both first ask which drives to search
+        auto choose = [window, rom, emulator, kind, label](const std::string& mode)
         {
-            modes->addEntry(choice.second, false, [window, modes, rom, emulator, kind, label, choice]()
+            auto begin = [window, rom, emulator, kind, label, mode](const std::string& picked)
             {
-                auto begin = [window, modes, rom, emulator, kind, label, choice](const std::string& picked)
+                // picked drives travel as tokens drive:<hex path>; the fast part ignores them
+                std::string tokens;
+                std::istringstream list(picked); std::string hex;
+                while (std::getline(list, hex, ','))
+                { if (!tokens.empty()) tokens += ","; tokens += "drive:" + hex; }
+                const std::string type = "native:scan-" + mode + ":" + kind + ":" + tokens;
+                const auto reply = gcmV35BatchRun(rom, emulator, "start", "", type);
+                if (gcmV35BatchField(reply, "STATUS") != "RUNNING")
                 {
-                    // picked drives travel as tokens drive:<hex path>; the fast part ignores them
-                    std::string tokens;
-                    std::istringstream list(picked); std::string hex;
-                    while (std::getline(list, hex, ','))
-                    { if (!tokens.empty()) tokens += ","; tokens += "drive:" + hex; }
-                    const std::string type = "native:scan-" + choice.first + ":" + kind + ":" + tokens;
-                    const auto reply = gcmV35BatchRun(rom, emulator, "start", "", type);
-                    if (gcmV35BatchField(reply, "STATUS") != "RUNNING")
-                    {
-                        window->pushGui(new GuiMsgBox(window, gcmV35FailureMessage(reply), _("OK")));
-                        return;
-                    }
-                    label->setContentType(type);
-                    label->watch(gcmV35BatchField(reply, "ID"));
-                    modes->close();
-                };
-                if (choice.first == "fast") { begin(""); return; }
-                gcmV50PickScanDrives(window, "python3 -B " + gcmV3Quote(gcmV63IsExtraProvider(emulator)
-                    ? "/userdata/system/gcm-native-test/step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py"
-                    : gcmV80NativeScript(emulator)) + " drives", begin);
-            });
-        }
-        window->pushGui(modes);
+                    window->pushGui(new GuiMsgBox(window, gcmV35FailureMessage(reply), _("OK")));
+                    return;
+                }
+                label->setContentType(type);
+                label->watch(gcmV35BatchField(reply, "ID"));
+            };
+            if (mode == "fast") { begin(""); return; }
+            gcmV50PickScanDrives(window, "python3 -B " + gcmV3Quote(gcmV63IsExtraProvider(emulator)
+                ? "/userdata/system/gcm-native-test/step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py"
+                : gcmV80NativeScript(emulator)) + " drives", begin);
+        };
+        window->pushGui(new GuiMsgBox(window,
+            _("SELECT SCAN TYPE\n\n"
+              "FAST SCAN searches the usual game folders on every drive. "
+              "DEEP SCAN searches all of the drives you choose next."),
+            _("FAST SCAN"), [choose]() { choose("fast"); },
+            _("DEEP SCAN"), [choose]() { choose("deep"); },
+            _("FAST + DEEP"), [choose]() { choose("both"); }));
     });
     gcmV34AddRightAction(window, page, _("SCAN STATUS"), [window, rom, emulator, kind, statusType, refreshed]()
     {
