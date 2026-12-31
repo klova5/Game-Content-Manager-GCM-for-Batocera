@@ -45,6 +45,10 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   Ryujinx, Ryujinx Canary and Kenji-NX through its Ryujinx backend. Installing an update for an Eden game puts it in
   Eden, not in Citron. An emulator you have not started yet is listed with a note to start it once. Switch keys are
   also found in `/userdata/bios/switch`, where the new add-on puts them.
+- **Restarting GCM over SSH:** `batocera-services stop GCM` typed in an SSH session now hands over to the standard
+  frontend and waits until it is running, as switching GCM off in its own Services menu does; `batocera-services
+  start GCM` then brings GCM back. Before, the stop was treated as a shutdown and left a black screen until a reboot.
+  A shutdown or reboot still stops GCM without starting the standard frontend.
 - **Emuendo** (BUA add-on, Switch online play) is supported through GCM's Ryujinx backend: Emuendo runs its own
   Ryujinx but links each game's update and DLC lists to the Switch add-on Ryujinx's, so updates and DLC GCM installs
   for Ryujinx are Emuendo's too. Games set to "Emuendo: NetPlay" get the Game Content Manager like Ryujinx games, and

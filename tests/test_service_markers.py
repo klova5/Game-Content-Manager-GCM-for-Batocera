@@ -13,10 +13,13 @@ def setup():
     # stand-in startup worker: exits at once (start must not launch anything real)
     (addon / 'v36-permanent' / 'gcm-v36-boot-wait.py').write_text('import sys; sys.exit(0)\n')
     env = dict(os.environ, GCM_RUN_DIR=str(run), GCM_ADDON_DIR=str(addon), GCM_LOG_DIR=str(logs))
+    for k in ('SSH_CONNECTION', 'SSH_TTY', 'SSH_CLIENT'):
+        env.pop(k, None)  # as at a shutdown, run by init; the SSH cases below set them
     return t, run, addon, env
 
 def service(env, action):
-    r = subprocess.run(['bash', str(SERVICE), action], env=env, capture_output=True, text=True, timeout=30)
+    r = subprocess.run(['bash', str(SERVICE), action], env=env, capture_output=True, text=True, timeout=30,
+                       stdin=subprocess.DEVNULL)
     return r.returncode, r.stdout + r.stderr
 
 def fake(args):
@@ -115,6 +118,45 @@ calls = t / 'calls'
 r = subprocess.run(['bash', '-c', 'exec -a /usr/bin/emulationstation bash -c "bash \\"\\$0\\" stop; :" "$1"', 'x', str(SERVICE)],
                    env=env, capture_output=True, text=True, timeout=30)
 check('stop from the standard frontend is a normal stop', not calls.exists() and 'nothing to stop' in r.stdout)
+
+# 7. 5.0: stop typed over SSH while GCM runs: the supervisor is asked to restore the standard frontend, the
+# service waits until it has, and a start right after launches GCM again (it left a black screen before)
+t, run, addon, env = setup()
+marker, state, calls = run / 'gcm-v36-permanent-shutdown.marker', run / 'gcm-v36-permanent.json', t / 'calls'
+sup = fake([str(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py'), 'supervise'])
+# stand-in supervisor command: records the call, then the running supervisor ends after restoring (2 s later)
+(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py').write_text(
+    'import sys, os, signal, subprocess; open(%r, "a").write(" ".join(sys.argv[1:]) + "\\n")\n'
+    'subprocess.Popen(["sh", "-c", "sleep 2; kill %d"])\n' % (str(calls), sup.pid))
+state.write_text(json.dumps({'phase': 'v36_persistent_running', 'supervisor_pid': sup.pid}))
+ssh = dict(env, SSH_CONNECTION='10.0.0.2 50000 10.0.0.1 22')
+started = time.monotonic()
+code, out = service(ssh, 'stop')
+sup.wait(timeout=10)
+check('SSH stop asks the supervisor to restore the standard frontend (not a shutdown)',
+      calls.read_text().split() == ['stop'] and not marker.exists())
+check('SSH stop waits until the supervisor has handed over', time.monotonic() - started >= 1.5 and 'standard frontend is running' in out)
+code, out = service(ssh, 'start')
+check('start right after an SSH stop clears the leftovers and launches GCM', 'startup worker launched' in out and not state.exists()
+      and 'still running' not in out)
+
+# 7b. SSH stop with GCM not running: says so, leaves no shutdown marker
+t, run, addon, env = setup()
+code, out = service(dict(env, SSH_TTY='/dev/pts/0'), 'stop')
+check('SSH stop with nothing running says so and leaves no marker', code == 0 and 'not running' in out
+      and not (run / 'gcm-v36-permanent-shutdown.marker').exists())
+
+# 7c. a supervisor that does not finish in time: the service says so instead of waiting for ever
+t, run, addon, env = setup()
+state = run / 'gcm-v36-permanent.json'
+(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py').write_text('pass\n')
+sup = fake([str(addon / 'v36-permanent' / 'gcm-v36-permanent-supervisor.py'), 'supervise'])
+try:
+    state.write_text(json.dumps({'phase': 'v36_persistent_running', 'supervisor_pid': sup.pid}))
+    code, out = service(dict(env, SSH_TTY='/dev/pts/0', GCM_STOP_WAIT='2'), 'stop')
+    check('SSH stop gives up waiting after GCM_STOP_WAIT and says to wait', code == 0 and 'still handing over' in out)
+finally:
+    sup.kill()
 
 if fails: raise SystemExit('FAILED: ' + ', '.join(fails))
 print('ALL SERVICE MARKER FIXTURES PASS')

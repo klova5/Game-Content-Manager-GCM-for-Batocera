@@ -117,6 +117,31 @@ case "${1:-}" in
             exit 0
         fi
 
+        # 5.0: typed in an SSH session (batocera-services stop GCM): not a system shutdown either (a shutdown
+        # or reboot runs this from init, without the session's SSH variables). Hand over to the standard
+        # frontend, and wait until GCM's supervisor has done so, so that a start right after works.
+        if [ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]; then
+            touch "$CANCEL"
+            rm -f "$MARKER"
+            if supervisor_alive; then
+                python3 "$SUP" stop >/dev/null
+                echo "Stopping GCM; the standard frontend takes over..."
+                waited=0
+                while supervisor_alive && [ "$waited" -lt "${GCM_STOP_WAIT:-120}" ]; do
+                    sleep 1
+                    waited=$((waited + 1))
+                done
+                if supervisor_alive; then
+                    echo "GCM is still handing over to the standard frontend; wait a moment before starting it again"
+                else
+                    echo "GCM stopped; the standard frontend is running"
+                fi
+            else
+                echo "GCM is not running; nothing to stop"
+            fi
+            exit 0
+        fi
+
         touch "$CANCEL"
         touch "$MARKER"
 
