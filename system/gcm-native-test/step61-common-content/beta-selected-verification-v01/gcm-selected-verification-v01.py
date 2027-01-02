@@ -2,7 +2,7 @@
 import argparse,contextlib,hashlib,importlib.util,io,json,os,re,subprocess,sys,time
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-PINS={'beta-global-update-v01/gcm-global-update-workflow-v01.py': '91120f41670cd1979d81ffbc177e6a2b410d08d7baee5ef75caf9f53185d1883', 'beta-managed-delete-v01/gcm-managed-delete-v01.py': 'cbd03c9f18b312e3e2ca05ce44bbb7d859c535a76ccb7f6e342f50f8273fffca', 'gcm-global-install-locally-job-v02.py': '3489fbcb0796ac315d6d3d70dc68423bdb3a09060f137606355f6f4b78918cc6', 'beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9', 'beta-shared-dlc-jobs-v02/gcm-shared-dlc-workflow-v02.py': 'c4be9beb83c1231b128980f4c4aa660b64e7128c305a065494ae2ad4728b9064'}
+PINS={'beta-global-update-v01/gcm-global-update-workflow-v01.py': 'a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df', 'beta-managed-delete-v01/gcm-managed-delete-v01.py': '8dde969fa9703b56b4a0f08417ad0125d8f1207c3385b99300a24a47a2d46322', 'gcm-global-install-locally-job-v02.py': '3489fbcb0796ac315d6d3d70dc68423bdb3a09060f137606355f6f4b78918cc6', 'beta-native-folder-batch-v05/gcm-native-folder-batch-v01.py': '8e9f6537c38ed0ae49b12d93b6047bc597b0c3a746f891f247b8b4a13bd03db9', 'beta-shared-dlc-jobs-v02/gcm-shared-dlc-workflow-v02.py': 'c4be9beb83c1231b128980f4c4aa660b64e7128c305a065494ae2ad4728b9064'}
 def load(relative):
  p=COMMON/relative
  if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!=PINS[relative]:raise ValueError('Verification dependency changed: '+relative)

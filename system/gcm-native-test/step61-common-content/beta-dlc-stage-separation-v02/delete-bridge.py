@@ -2,9 +2,9 @@
 import argparse,contextlib,fcntl,hashlib,importlib.util,json,os,re,stat,subprocess,sys,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='91120f41670cd1979d81ffbc177e6a2b410d08d7baee5ef75caf9f53185d1883'
-MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': '4ded612697923ef29eb0ef45a6a8347b4f06564f892039991cb9e474259a91b8', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': '91120f41670cd1979d81ffbc177e6a2b410d08d7baee5ef75caf9f53185d1883', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': '3bfc658f676055592c714c4d721e9418fb69296beae3f1cd935499b54e327a77'}
-ACTIVATION_SHA='9a49a60a19e747e0ac48f2af7e08688d68cd074bd9f95a1456e4eec1163763eb'
+WORKFLOW_SHA='a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df'
+MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': '4ded612697923ef29eb0ef45a6a8347b4f06564f892039991cb9e474259a91b8', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': 'd323da81971b1d2496f5cea5c3556b0209edf1efdc7c3b21b2a258c09e6a5bc7'}
+ACTIVATION_SHA='35c690fb240ebce629895967e99c79124a09b5e39151c8ef4b0b8dc17db904db'
 def dlc_identity():
  p=COMMON/'beta-dlc-stage-separation-v02/gcm-dlc-stage-workflow-v01.py'
  if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='11e53c9852e7b5c991f75b247e0e67329ac760b142bf5cab71afa235942cd493':raise ValueError('DLC identity delete bridge changed')
@@ -320,7 +320,7 @@ def cache_changes(m,s,chosen):
      if isinstance(item,dict) and item.get('sha256'):hashes.add(item['sha256'])
     for group in r.get('groups',[]):
      if group.get('sha256'):hashes.add(group['sha256'])
- for path,schema in ((m.COMMON/'state/verified-content.json','GCM_PLATFORM_VERIFIED_CONTENT_V1'),(m.COMMON.parent/'step60-shared-switch/state/verified-content.json','GCM_SHARED_SWITCH_VERIFIED_CONTENT_V1')):
+ for path,schema in ((m.COMMON/'state/verified-content.json','GCM_PLATFORM_VERIFIED_CONTENT_V1'),(m.COMMON.parent/'step60-shared-switch/state/verified-content.json','GCM_SHARED_SWITCH_VERIFIED_CONTENT_V1'),(m.COMMON.parent/'step60-shared-switch/state/verified-proof-cache.json','GCM_SWITCH_PROOF_CACHE_V1')):  # GCM 5.0: saved results are forgotten on uninstall too
   if not path.exists():continue
   before=m.transaction().raw(path);doc=json.loads(before)
   if doc.get('schema')!=schema or not isinstance(doc.get('records'),dict):raise ValueError('Unexpected verification cache schema')

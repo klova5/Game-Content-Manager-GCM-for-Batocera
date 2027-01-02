@@ -70,6 +70,16 @@ try:
     except batch.ManualNothingFound as e: ok = "BLUS99999" in str(e) and TITLE in str(e)
     check("another game's package is refused with the reason", ok)
     check("and the earlier results stay", sorted(index()) == ["MW2-A0101.pkg", "MW2-A0102.pkg"])
+    gone = ups / "MW2/old/MW2-A0102.pkg"; keep = gone.read_bytes(); gone.unlink()
+    run([ups / "MW2-A0101.pkg"])
+    check("an earlier result whose file has gone (uninstalled, moved, deleted) is dropped", index() == ["MW2-A0101.pkg"])
+    gone.write_bytes(keep); run([ups / "MW2"])
+    doc = json.loads(batch.index_path(batch.scope(str(game), "rpcs3", "update")).read_text())
+    doc["candidates"].append({"token": "external:old-retained", "source": str(ups / "MW2-A0101.pkg"), "origin": "RETAINED_UNINSTALLED_UPDATE"})
+    batch.index_path(batch.scope(str(game), "rpcs3", "update")).write_text(json.dumps(doc))
+    run([ups / "MW2-A0101.pkg"])
+    check("old retained-after-uninstall entries are not carried over (every scan rebuilds them)",
+          "external:old-retained" not in [c["token"] for c in json.loads(batch.index_path(batch.scope(str(game), "rpcs3", "update")).read_text())["candidates"]])
     empty = ext / "empty"; empty.mkdir()
     try: run([empty]); ok = False
     except batch.ManualNothingFound as e: ok = "No update for this game" in str(e)
@@ -84,7 +94,15 @@ try:
 
     jobsmod = load("gcm_jobs", "gcm-native-test/step61-common-content/beta-global-update-v01/gcm-global-update-jobs-v01.py")
     check("Xbox 360 / 3DS jobs read the picked path", jobsmod.manual_targets(["path:" + hexp(ups)]) == [ups])
+    import inspect
+    check("Xbox 360 / 3DS MANUAL SCAN drops earlier results whose file has gone",
+          "if Path(c.get('source') or '/nonexistent').exists():found.setdefault" in inspect.getsource(jobsmod))
+    wf = (SYS / "gcm-native-test/step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py").read_text()
+    check("the Xbox 360 / 3DS list leaves out detected files that have gone",
+          "if Path(row.get('source') or '/nonexistent').exists():print('ROW\\tDETECTED" in wf)
     sw2 = load("gcm_sw2", "add-ons/game-content-manager/switch2/gcm-switch2-backend.py")
+    check("Switch 2 MANUAL SCAN drops earlier results whose file has gone",
+          'Path(c.get("source") or "/nonexistent").exists()' in inspect.getsource(sw2.scan_path))
     check("Switch 2 accepts scan-path jobs", "scan-path" in sw2.OPS and callable(sw2.scan_path))
     full = load("gcm_full", "gcm-native-test/v34-development/v35-native-development/gcm-v35-full-scan-with-problems-v01.py")
     check("the Switch scanner has a path mode", "path" in full.MODES)

@@ -383,7 +383,9 @@ def scan_path(d, s, cancelled, budget, game_path):
     for kind in ("update", "dlc"):
         path = index_path(dict(s, kind=kind))
         try:
-            old = [c for c in read(path).get("candidates", []) if c.get("token") not in found]
+            # GCM 5.0: earlier results whose file has gone (uninstalled, moved, deleted) are dropped
+            old = [c for c in read(path).get("candidates", [])
+                   if c.get("token") not in found and Path(c.get("source") or "/nonexistent").exists()]
         except Exception:
             old = []
         atom(path, {"game": s["game"], "candidates": old + [c for c in found.values() if c["kind"] == kind],

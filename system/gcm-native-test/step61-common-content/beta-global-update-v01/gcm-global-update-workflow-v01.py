@@ -430,14 +430,16 @@ def menu(m,args):
  # Candidate rows are supplied by the shared scanner index.
  try:
   jobs=job_module();s=jobs.scope(m,args.rom,e,kind);index=jobs.read_index(m,s)
-  for row in index.get('candidates',[]):print('ROW\tDETECTED\tUNVERIFIED\t'+m.clean(row['label'])+'\t'+row['token'])
+  # GCM 5.0: a file that has gone since the scan (uninstalled, moved, deleted) is not listed
+  for row in index.get('candidates',[]):
+   if Path(row.get('source') or '/nonexistent').exists():print('ROW\tDETECTED\tUNVERIFIED\t'+m.clean(row['label'])+'\t'+row['token'])
  except FileNotFoundError:pass
 
 def job_module():
  path=ROOT/'gcm-global-update-jobs-v01.py';expected=JOB_SHA
  if any(p.is_symlink() for p in (path,*path.parents)) or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:raise ValueError('Shared update job transport changed')
  s=importlib.util.spec_from_file_location('gcm_update_jobs',path);module=importlib.util.module_from_spec(s);s.loader.exec_module(module);return module
-JOB_SHA='d92e8f2b27ea199f44740e8d95966ed9a0f20ee9f5210c885fbd1efa631a4b67'
+JOB_SHA='fdc85610e8741e1ea7d891bbfef005133363ab032afb0f7817c890acb3642d6e'
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('action',nargs='?',default='menu',choices=('import','list','details','install','recover','menu','remove-api'))

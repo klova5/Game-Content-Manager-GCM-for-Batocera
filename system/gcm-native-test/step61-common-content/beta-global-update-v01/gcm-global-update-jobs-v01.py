@@ -124,7 +124,9 @@ def scan(m,d):
   try:
    old=m.read(index_path(m,s))
    if old.get('scope')==s:
-    for c in old.get('candidates',[]):found.setdefault(c['token'],c)
+    # GCM 5.0: earlier results whose file or folder has gone (uninstalled, moved, deleted) are dropped
+    for c in old.get('candidates',[]):
+     if Path(c.get('source') or '/nonexistent').exists():found.setdefault(c['token'],c)
   except Exception:pass  # no earlier results
  # Always enumerate the selected game's retained copies and uninstall journals;
  # recovery stores are never traversed as ordinary storage.

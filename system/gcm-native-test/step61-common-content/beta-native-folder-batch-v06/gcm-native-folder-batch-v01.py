@@ -456,7 +456,11 @@ def scan(d):
   try:
    old=read(index_path(s))
    if old.get('scope')==s:
-    for c in old.get('candidates',[]):found.setdefault(c['token'],c)
+    # GCM 5.0: earlier results whose file or folder has gone (uninstalled, moved, deleted) are dropped;
+    # retained/imported entries are rebuilt by every scan, so old ones are never carried over
+    for c in old.get('candidates',[]):
+     if c.get('origin') or not Path(c.get('source') or '/nonexistent').exists():continue
+     found.setdefault(c['token'],c)
   except Exception:pass  # no earlier results
  if scope(s['rom'],s['emulator'],s['kind'])!=s:raise ValueError('Game/storage changed during scan')
  atom(index_path(s),{'scope':s,'candidates':list(found.values()),'directories':visited,'partial':partial,'created_epoch':time.time()})
