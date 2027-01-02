@@ -2,7 +2,7 @@
 import argparse,contextlib,hashlib,importlib.util,json,os,re,time,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='e8048a292c3e0a4695dc77c77ddda5d56a30baa1671060209bec5324f934e265'
+WORKFLOW_SHA='91120f41670cd1979d81ffbc177e6a2b410d08d7baee5ef75caf9f53185d1883'
 PINS={'step61-common-content/gcm-platform-global-backend-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-lifecycle-v01-space-v01-lookup-v01.py': 'bd561b81506cdbda0aa29970abacd471ef118490ea2ae1aa12088c99f1779f60', 'step60-shared-switch/citron-installed-rows-measured-v01.py': '30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44', 'step60-shared-switch/citron-content-plan.py': '969947f8fbd844bc07728d4a235a9e7bb30bc7592fd6681eb47054cc3de185ff', 'step59-citron-backend-v01/citron-config-preview.py': '48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3'}
 def load(path,expected):
  path=Path(path)

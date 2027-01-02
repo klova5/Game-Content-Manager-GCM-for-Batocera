@@ -16,7 +16,7 @@ from pathlib import Path
 COMMON = Path(os.environ.get('GCM_COMMON', '/userdata/system/gcm-native-test/step61-common-content'))
 GAME_CONTENT = Path(os.environ.get('GCM_GAME_CONTENT', '/userdata/system/game-content'))
 INPLACE = COMMON / 'beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py'
-INPLACE_SHA = os.environ.get('GCM_INPLACE_SHA', '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209')
+INPLACE_SHA = os.environ.get('GCM_INPLACE_SHA', '7d67e1c6d4df7a62183d5c5c4e863c49e88b8971fe7e2b0c3dd7b71395642acd')
 EMULATORS = ('citron', 'eden', 'yuzu', 'ryujinx')
 
 

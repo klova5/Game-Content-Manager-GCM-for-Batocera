@@ -60,6 +60,130 @@ def identity(path):
     s = Path(path).stat()
     return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
 
+# GCM 5.0: a verified result is reused while the file is provably unchanged, so checking the same package again
+# is instant (as when the emulator registers it itself) instead of re-reading gigabytes. It is reused only for
+# the same game file and package path, with identical device, inode, size, modification and change times (the
+# kernel updates the change time on any write, rename or permission change), and only if this verifier produced
+# it. Results last across reboots only for packages in GCM's own storage on a Linux filesystem; any other
+# package's result is reused only within the boot that verified it.
+PROOF_CACHE = Path(__file__).resolve().parent / "state" / "verified-proof-cache.json"
+MANAGED_ROOT = Path("/userdata/system/game-content/switch")
+CTIME_FILESYSTEMS = ("ext4", "btrfs", "xfs", "f2fs")
+
+def _boot():
+    return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+
+def _verifier():
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+def _filesystem(path):
+    import re as _re
+    best, kind = None, None
+    try:
+        lines = Path("/proc/self/mountinfo").read_text().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        left, _, right = line.partition(" - ")
+        fields = left.split()
+        if len(fields) < 5 or not right.split():
+            continue
+        point = _re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), fields[4])
+        inside = path == point or path.startswith(point.rstrip("/") + "/")
+        if inside and (best is None or len(point) >= len(best)):
+            best, kind = point, right.split()[0]
+    return kind
+
+def _persistent(source):
+    try:
+        root = str(MANAGED_ROOT.resolve(strict=True))
+    except OSError:
+        return False
+    text = str(source)
+    return text.startswith(root + "/") and _filesystem(text) in CTIME_FILESYSTEMS
+
+def _cache_key(base, source, content_type):
+    return hashlib.sha256((str(base) + "\0" + str(source) + "\0" + content_type).encode()).hexdigest()
+
+def _cache_read():
+    try:
+        if PROOF_CACHE.is_symlink() or PROOF_CACHE.parent.is_symlink():
+            return {}
+        state = json.loads(PROOF_CACHE.read_text())
+    except (OSError, ValueError):
+        return {}
+    if (not isinstance(state, dict) or state.get("schema") != "GCM_SWITCH_PROOF_CACHE_V1"
+            or not isinstance(state.get("records"), dict)):
+        return {}
+    return state["records"]
+
+def _cached(base, source, content_type):
+    proof = _cache_read().get(_cache_key(base, source, content_type))
+    if not isinstance(proof, dict) or proof.get("verifier") != _verifier():
+        return None
+    if (proof.get("status") != "PASS" or proof.get("base") != str(base)
+            or proof.get("source") != str(source) or proof.get("content_type") != content_type):
+        return None
+    try:
+        if proof.get("source_stats") != [identity(base), identity(source)]:
+            return None
+    except OSError:
+        return None
+    boot = _boot()
+    if proof.get("boot_id") != boot and not _persistent(source):
+        return None
+    result = dict(proof)
+    result.pop("verifier", None)
+    result["boot_id"] = boot
+    return result
+
+def _remember(proof):
+    # Saving a result only saves time later: a failure here never fails a verification.
+    try:
+        import fcntl
+        import os
+        folder = PROOF_CACHE.parent
+        if folder.is_symlink() or PROOF_CACHE.is_symlink():
+            return
+        folder.mkdir(mode=0o700, exist_ok=True)
+        with open(folder / ".verified-proof-cache.lock", "a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            boot, kept = _boot(), {}
+            for key, item in _cache_read().items():
+                try:
+                    if (Path(item["source"]).is_file() and Path(item["base"]).is_file()
+                            and (item.get("boot_id") == boot or _persistent(item["source"]))):
+                        kept[key] = item
+                except Exception:
+                    continue
+            kept[_cache_key(proof["base"], proof["source"], proof["content_type"])] = dict(
+                proof, verifier=_verifier())
+            fd, name = tempfile.mkstemp(prefix=".verified-proof-cache-", dir=folder)
+            try:
+                with os.fdopen(fd, "w") as stream:
+                    json.dump({"schema": "GCM_SWITCH_PROOF_CACHE_V1", "records": kept}, stream)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(name, PROOF_CACHE)
+            finally:
+                Path(name).unlink(missing_ok=True)
+    except Exception:
+        pass
+
+def remember_copy(proof, destination, digest):
+    """GCM copied a verified package into its own storage and read the copy back: the copy has the same bytes
+    (same SHA-256) as the verified file, so the result is recorded for the copy too."""
+    try:
+        base, copy = inputs(proof["base"], destination)
+        if (proof.get("status") != "PASS" or digest != proof.get("sha256")
+                or proof.get("source_stats", [None])[0] != identity(base)):
+            return
+        record = {key: value for key, value in proof.items() if key != "verifier"}
+        record.update(source=str(copy), source_stats=[identity(base), identity(copy)], boot_id=_boot())
+        _remember(record)
+    except Exception:
+        pass
+
 def inputs(rom, package):
     base = Path(rom).resolve(strict=True)
     source = Path(package).resolve(strict=True)
@@ -78,6 +202,9 @@ def verify(rom, package, content_type):
     if content_type not in ("update", "dlc"):
         raise ValueError("Unsupported content type")
     base, source = inputs(rom, package)
+    cached = _cached(base, source, content_type)
+    if cached is not None:
+        return cached
     before = [identity(base), identity(source)]
     metadata = load("metadata")
     packages = _gcm_progress().instrument_switch(load("package"))
@@ -130,7 +257,7 @@ def verify(rom, package, content_type):
     if (report.get("primary_content_hashes_verified") is not True
             or report.get("present_content_hashes_verified") is not True):
         raise ValueError("Required content hash checks did not pass")
-    return {
+    proof = {
         "schema": "GCM_SHARED_SWITCH_CONTENT_PROOF_V1",
         **report,
         "status": "PASS",
@@ -143,6 +270,8 @@ def verify(rom, package, content_type):
         "import_authorized": False,
         "changes_performed": False,
     }
+    _remember(proof)
+    return proof
 
 def main():
     parser = argparse.ArgumentParser()

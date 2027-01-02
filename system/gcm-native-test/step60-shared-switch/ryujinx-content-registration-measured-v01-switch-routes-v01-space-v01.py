@@ -36,7 +36,7 @@ def register(rom, managed, proof, *, native, read_game,
     planner = load("ryujinx-registration-plan.py",
         "282d0db06087279b264bac6cf9a2a1ae28b1719b22fb64f175d0aa2fa33dbcd7")
     operations = load("ryujinx-global-backend-measured-v01-switch-routes-v01-space-v01.py",
-        "72f38fe47772e3f8c423376c3a09aff2902622fdd6ab15242ccb6a111b447cbe")
+        "d69cdc94c53bdbc0ec27eefa2cfdf96eba1dc7c48bdbfbed697301139fb965ef")
     adapter = load("ryujinx-native-adapter-measured-v01.py",
         "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     _, _, writer = operations.dependencies()

@@ -15,7 +15,7 @@ import uuid
 
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
 JOBS=ROOT/'state/global-install-locally-jobs'
-PROVIDER_SHA='1828d9fcab2d7283d4d0ef38500110bd66c98205465cb0ab1d91c6812defe68b'
+PROVIDER_SHA='d034539fcf6ef694bf21919c8ca1d02143d60157ca5f284f1891f6ee5bed0cd1'
 
 def safe(path):
     path=Path(path).absolute()

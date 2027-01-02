@@ -20,13 +20,13 @@ PINS = {
     str(ROOT / "gcm-platform-global-backend-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-lifecycle-v01-space-v01-lookup-v01.py"):
         "bd561b81506cdbda0aa29970abacd471ef118490ea2ae1aa12088c99f1779f60",
     str(SWITCH / "citron-global-backend-measured-v01-switch-routes-v01-space-v01-lookup-v01.py"):
-        "d56b2b98d190e0fff3a806be6134fc77c0e444d51292ee69f0720f67ab91ceaf",
+        "b0f011a3812122d38216b4241538800b2fdff9c9b69072a5394569ab0b570dc9",
     str(SWITCH / "ryujinx-global-backend-measured-v01-switch-routes-v01-space-v01.py"):
-        "72f38fe47772e3f8c423376c3a09aff2902622fdd6ab15242ccb6a111b447cbe",
+        "d69cdc94c53bdbc0ec27eefa2cfdf96eba1dc7c48bdbfbed697301139fb965ef",
     str(SWITCH / "citron-content-install-job-measured-v01-space-v01.py"):
-        "995a15f8fe0811aaacd0df3f9edd1155d665f2d667997502d14e338d22ef260f",
+        "e46a23d6663437450907780ae4178632eb746b29c04065632be0fbbce9c7132c",
     str(SWITCH / "ryujinx-content-install-job-measured-v01-switch-routes-v01-space-v01.py"):
-        "6db1b128dc50220d411493e5bf8be4506480a3b5f74e1d8bf6a9474fe447fa4b",
+        "cc2b582220dab9d6e50cb4cc1643a17c003a8c8b9a98034d861603b5ae07bc92",
 }
 
 
@@ -141,9 +141,9 @@ def field(output, name):
 
 def inventory(job):
     backend = ROOT / 'gcm-global-menu-unified-v02-prepared-action-v01-file-reuse-v01-item-progress-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py'
-    if backend.is_symlink() or hashlib.sha256(backend.read_bytes()).hexdigest() != '993eba79411f3834b308f69fc255ebdee6bf5f14aa8a479d0827da9d5ba62bc2':
+    if backend.is_symlink() or hashlib.sha256(backend.read_bytes()).hexdigest() != '7eb144ce5f251ae9621828797ff8922eda4309cd5a28f570a7cff7fe42b42abc':
         raise ValueError('Shared menu policy changed')
-    PINS[str(backend)] = '993eba79411f3834b308f69fc255ebdee6bf5f14aa8a479d0827da9d5ba62bc2'
+    PINS[str(backend)] = '7eb144ce5f251ae9621828797ff8922eda4309cd5a28f570a7cff7fe42b42abc'
 
     output = call(backend, [
         "--rom", job["rom"], "--emulator", job["emulator"],
@@ -210,7 +210,7 @@ def emit(job):
         print("\t".join(("ITEM", str(index), item_state, clean(item["label"]))))
 
 
-PREPARE_PROVIDERS = {'ps4_identity': ('/userdata/system/gcm-native-test/step61-common-content/gcm-ps4-base-identity.py', 'f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438'), 'ps4_verify': ('/userdata/system/gcm-native-test/step61-common-content/gcm-game-content-verification-measured-v01.py', '73d5a8fc5e7648dc474134ddb5521552d8f044c69b47df8826905b85a447c48b'), 'ps4_proofs': ('/userdata/system/gcm-native-test/step61-common-content/gcm-platform-verification-store.py', 'db3a582685467107304d00d268dd003c0a255391576c6f380f7ff05dccdd75b9'), 'switch_verify': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-content-engine-measured-v01.py', 'de263058275ea5f9c9e31fe5c4a9be2a9cd8a83c22b237b013fd1e9b3b0f69df'), 'switch_proofs': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-verification-store.py', '07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195')}
+PREPARE_PROVIDERS = {'ps4_identity': ('/userdata/system/gcm-native-test/step61-common-content/gcm-ps4-base-identity.py', 'f379faaf240e203a41ff7b53c5c6b41139f7427fbc978b774e131d8d90566438'), 'ps4_verify': ('/userdata/system/gcm-native-test/step61-common-content/gcm-game-content-verification-measured-v01.py', '73d5a8fc5e7648dc474134ddb5521552d8f044c69b47df8826905b85a447c48b'), 'ps4_proofs': ('/userdata/system/gcm-native-test/step61-common-content/gcm-platform-verification-store.py', 'db3a582685467107304d00d268dd003c0a255391576c6f380f7ff05dccdd75b9'), 'switch_verify': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-content-engine-measured-v01.py', '87a073c8fbfea4a50a1c3ddd85d7e359a352c5b28960006fe593ae8ad737ccb6'), 'switch_proofs': ('/userdata/system/gcm-native-test/step60-shared-switch/gcm-switch-verification-store.py', '07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195')}
 
 def prepare_dependency(key):
     import importlib.util

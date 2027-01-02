@@ -2,7 +2,7 @@
 import argparse,hashlib,importlib.util,json,os,shutil,stat,time,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-DEPENDENCY_SHA='cb0a8df5c0514b4f134b86cdd0e1621f88866320b5cd964d382948d823cf4549'
+DEPENDENCY_SHA='90335ac4f8a522f16869fa6f5cd1d5971c222d1526dd26e7f698f78300701dc9'
 def provider():
  p=COMMON/'beta-global-update-uninstall-v02/gcm-global-update-uninstall-beta-v02.py'
  if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!=DEPENDENCY_SHA:raise ValueError('Confirmed installed-update provider changed')
@@ -182,7 +182,7 @@ def catalog(m,rom,emulator):
 
 ROOT=Path(__file__).resolve().parent
 PROFILES_SHA='5809fee6b9c3622456c65f62ab784da7c2e2c6a3a932775e7cd03ae5626f31f4'
-EXTRA_PINS={'step61-common-content/gcm-xbox-content-metadata.py': 'c0fcfe71406a65d0037b74b633cd6f879c9ee432b272d27885d617749459ecde', 'step61-common-content/gcm-cia-metadata-v02.py': '0a6f9554f3a78730b314b5dd5fc87087b74f07c02a43c71d8a1e1575ae4068ab', 'step61-common-content/gcm-cia-payload-verify-v02.py': '5a131cf7c8fe65516db8e2860ce3fd4f3f322a19f4def83b65251f133977e9f6', 'step61-common-content/gcm-content-stream-checks.py': 'b18fefd1c1b8645bea59c681beb20fc235a242e5bb72c74322d09fe74a4602e7', 'step60-shared-switch/ryujinx-installed-integrity-v02.py': '8857b390939095e5a437863b395b039db7e7d412b3500a096cfaa86d4ad3db60'}
+EXTRA_PINS={'step61-common-content/gcm-xbox-content-metadata.py': 'c0fcfe71406a65d0037b74b633cd6f879c9ee432b272d27885d617749459ecde', 'step61-common-content/gcm-cia-metadata-v02.py': '0a6f9554f3a78730b314b5dd5fc87087b74f07c02a43c71d8a1e1575ae4068ab', 'step61-common-content/gcm-cia-payload-verify-v02.py': '5a131cf7c8fe65516db8e2860ce3fd4f3f322a19f4def83b65251f133977e9f6', 'step61-common-content/gcm-content-stream-checks.py': 'b18fefd1c1b8645bea59c681beb20fc235a242e5bb72c74322d09fe74a4602e7', 'step60-shared-switch/ryujinx-installed-integrity-v02.py': '43561ec458fe14f290b4b5b0f43135136cabba61f4cc9094dfc56e3f46e0aeb6'}
 def profile_module():
  path=ROOT/'gcm-update-profiles-v01.py'
  if any(p.is_symlink() for p in (path,*path.parents)) or hashlib.sha256(path.read_bytes()).hexdigest()!=PROFILES_SHA:raise ValueError('Update profile code changed')

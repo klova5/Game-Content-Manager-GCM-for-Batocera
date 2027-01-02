@@ -22,7 +22,7 @@ def dependencies():
     adapter = load(ROOT / "ryujinx-native-adapter-measured-v01.py",
         "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     engine = load(ROOT / "gcm-switch-content-engine-measured-v01.py",
-        "de263058275ea5f9c9e31fe5c4a9be2a9cd8a83c22b237b013fd1e9b3b0f69df")
+        "87a073c8fbfea4a50a1c3ddd85d7e359a352c5b28960006fe593ae8ad737ccb6")
     return adapter, engine
 
 def identity(path):

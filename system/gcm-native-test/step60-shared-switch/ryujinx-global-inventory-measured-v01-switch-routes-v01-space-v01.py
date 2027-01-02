@@ -21,7 +21,7 @@ def load(name, expected):
 
 def integrity():
     return load("ryujinx-installed-integrity-v02-measured-v01.py",
-        "a46fc8f410427e66413a5fb822cd47cc21ccf840ffb99ad235913879d383f714")
+        "2ec3df067ce128ff08075aea414aef5c34fe1b95e791ab4070010948d466b137")
 
 def clean(value, maximum=120):
     return str(value).replace("\t", " ").replace("\r", " ").replace("\n", " ")[:maximum]
@@ -74,7 +74,7 @@ def query(rom, content_type):
         for item in game["records"] if item["content_type"] == content_type
     }
     shared = load("gcm-switch-candidate-cache-measured-v01-switch-routes-v01-space-v01.py",
-        "b91bf34f29912e54015f2509dd965debe0e14317b44217a201c6c8cc11791eba")
+        "381ea14206c2bee584fc58a81fa2c1bb1af0e8497c38468c83327e61ad5fe595")
     candidates = shared.candidates(rom, content_type)
     if candidates["application_id"] != game["native_snapshot"]["application_id"]:
         raise ValueError("Native and shared game identities disagree")

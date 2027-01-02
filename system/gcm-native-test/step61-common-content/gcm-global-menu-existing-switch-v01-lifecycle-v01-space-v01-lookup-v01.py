@@ -7,7 +7,7 @@ import subprocess
 import sys
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
 PRIOR='gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py'
-PINS={'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py': '58d9498fc4411004afe4dc36a93515ef1f19731a3acd472ba844bfd11cac40f7', 'gcm-switch-install-locally-v01.py': '948eefd11e889e4fc9512b1065e68d104a60b27564c7e345e8c80bdf7e9ff4dd'}
+PINS={'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py': '1118c761d52a2bd40764dc5480184f9eab15e5bef5a9149be10867dc7717ff16', 'gcm-switch-install-locally-v01.py': 'd93e666c729ee012ac234ea96fe1d43346b67c844722e1e5d71b62e85c7e95b1'}
 
 _GCM_DECLARED_CODE_NAMES = {'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01.py': 'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py', 'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01.py': 'gcm-global-menu-existing-v01-switch-routes-v01-lifecycle-v01-space-v01-lookup-v01.py'}
 

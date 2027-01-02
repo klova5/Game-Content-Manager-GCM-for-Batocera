@@ -23,7 +23,7 @@ def load(path, expected):
 
 def dependencies():
     inventory = load(ROOT / "ryujinx-global-inventory-measured-v01-switch-routes-v01.py",
-        "33cc5c71cfe6fd890187480c9a06529bb368d3069953ed5492362bde84fca31a")
+        "826947f66a0438430bd92e571a3acc91c353973cfbe100678b9655342095aa41")
     adapter = load(ROOT / "ryujinx-native-adapter-measured-v01.py",
         "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     writer = load(Path(

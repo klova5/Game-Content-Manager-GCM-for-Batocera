@@ -62,13 +62,13 @@ def refresh_one(integrity, rom):
 
 def dependencies():
     copier = load("gcm-switch-managed-copy-measured-v01-space-v01.py",
-        "b03051254ecf402b48b16c15a548cd865268430286e61b4cbbf2723f91c121d6")
+        "99aab36d48ac30a85de84da2c259ea4a40e18c92ccf7a67c32c297d8c599bfaf")
     integrity = load("ryujinx-installed-integrity-v02-measured-v01.py",
-        "a46fc8f410427e66413a5fb822cd47cc21ccf840ffb99ad235913879d383f714")
+        "2ec3df067ce128ff08075aea414aef5c34fe1b95e791ab4070010948d466b137")
     adapter = load("ryujinx-native-adapter-measured-v01.py",
         "842b1974ccc85ac251d26939f0934980df97877d8063e698b129a38fea24fe0f")
     operations = load("ryujinx-global-backend-measured-v01-switch-routes-v01-space-v01.py",
-        "72f38fe47772e3f8c423376c3a09aff2902622fdd6ab15242ccb6a111b447cbe")
+        "d69cdc94c53bdbc0ec27eefa2cfdf96eba1dc7c48bdbfbed697301139fb965ef")
     index = load("gcm-switch-managed-index-measured-v01-space-v01.py",
         "64322683ace290d5be17a92adcd5b25c7047a496b15244336172ae914131cd76")
     return copier, integrity, adapter, operations, index
@@ -170,7 +170,7 @@ def install(rom, token, content_type, confirmed=False):
 
     copier, integrity, adapter, operations, index = dependencies()
     transaction = load("ryujinx-content-registration-measured-v01-switch-routes-v01-space-v01.py",
-        "75a1c568723220620e74e1b36a698b1c42b56cc5087138e3ad8d7c89ce201b54")
+        "da0ca1041f9dceea894406c988dea6d84ac79a4bc0f8e23c0fcdbae8611d7a10")
     state = ROOT / "state"
     lockpath = state / "ryujinx-install.lock"
     if state.is_symlink() or lockpath.is_symlink():

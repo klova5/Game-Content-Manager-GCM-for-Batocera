@@ -30,7 +30,7 @@ def dependencies():
         "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195",
         "shared_proofs")
     engine = load(ROOT / "gcm-switch-content-engine.py",
-        "5091b40d0428d67c93b1da0c8122392daff74cf3bf74ee153e8c7221c81f6606",
+        "77464436a3b2d0c76a9513ad74eaf48f977e7f436011f3d1766918e57e614266",
         "shared_content")
     return shared, store, engine
 
@@ -105,6 +105,8 @@ def copy(rom, token, content_type):
         before = shared.source_id(destination)
         if shared.sha(destination) != digest or shared.source_id(destination) != before:
             raise ValueError("Managed content changed during final check")
+        # GCM 5.0: the next check of this copy is instant (same bytes as the verified package)
+        dependencies()[2].remember_copy(proof, destination, digest)
         return {
             "state": "READY", "application_id": proof["application_id"],
             "title_id": proof["title_id"], "content_type": content_type,

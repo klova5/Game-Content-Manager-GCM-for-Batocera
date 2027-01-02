@@ -8,7 +8,7 @@ from pathlib import Path
 import types
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
 MANAGED=Path('/userdata/system/game-content')
-PINS={'gcm-switch-content-action-plan-v01.py': '270f7d7541610ac78c692c9aed7063813a30975d9957e8cc08911b8a7f900489', 'gcm-installed-file-set-copy-v01.py': 'a8c74e8369c42af308ca83b8e6374a594d0ace0aab81554a38d39111bdfb2db6', 'gcm-uninstall-transaction-v01.py': '1ee99982bc125d9a39309640cd3281015dfbf4db6826b7790ed9aab1318d9eec'}
+PINS={'gcm-switch-content-action-plan-v01.py': '0053f2d0cd475e0409c09d3d5b227d86836dce8d87246f0fd3af01109a94bd44', 'gcm-installed-file-set-copy-v01.py': 'a8c74e8369c42af308ca83b8e6374a594d0ace0aab81554a38d39111bdfb2db6', 'gcm-uninstall-transaction-v01.py': '1ee99982bc125d9a39309640cd3281015dfbf4db6826b7790ed9aab1318d9eec'}
 
 def load(name):
  p=ROOT/name

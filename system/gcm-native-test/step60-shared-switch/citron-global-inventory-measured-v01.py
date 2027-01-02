@@ -22,7 +22,7 @@ def query(rom, content_type):
     native = load("citron-installed-rows-measured-v01.py",
         "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44")
     shared = load("gcm-switch-verified-candidates-measured-v01.py",
-        "b82def9668f15b06a6aa5a9867eb8844d3eb2fbaa7dc9397ae9df59537e4c40f")
+        "ae06d5b53d433739be40db6fe9207ce520bed73fb40bd9813e2532d6bb5610ff")
     before = native.CONFIG.read_bytes()
     application, installed = native.records(rom, content_type)
     output = native.rows(rom, content_type)

@@ -18,7 +18,7 @@ SWITCH = T / 'step60-shared-switch'
 COMPONENTS = T / 'step59-citron-backend-v01'
 STATE = T / 'step61-common-content/state/switch-dlc-inplace'
 PINS = {
-    'ryujinx_integrity': (SWITCH / 'ryujinx-installed-integrity-v02-measured-v01.py', 'a46fc8f410427e66413a5fb822cd47cc21ccf840ffb99ad235913879d383f714'),
+    'ryujinx_integrity': (SWITCH / 'ryujinx-installed-integrity-v02-measured-v01.py', '2ec3df067ce128ff08075aea414aef5c34fe1b95e791ab4070010948d466b137'),
     'citron_catalog': (SWITCH / 'citron-content-catalog.py', 'f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888'),
     'citron_integrity': (SWITCH / 'citron-installed-integrity.py', '6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d'),
     'citron_rows': (SWITCH / 'citron-installed-rows-measured-v01.py', '30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44'),

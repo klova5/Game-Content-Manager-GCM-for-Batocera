@@ -4,8 +4,8 @@ import hashlib, importlib.util, runpy, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-INPLACE = (HERE / 'gcm-switch-dlc-inplace-v02.py', '5f171262fbf1396595142422d12af4c119ad8fa4614d98f7108c0e501d86a209')
-MENU = (HERE.parent / 'gcm-global-menu-existing-v01.py', 'c7f32f9c72703bd25487cebc505c56977a90e67957e5753ae33cb7b069df49c6')
+INPLACE = (HERE / 'gcm-switch-dlc-inplace-v02.py', '7d67e1c6d4df7a62183d5c5c4e863c49e88b8971fe7e2b0c3dd7b71395642acd')
+MENU = (HERE.parent / 'gcm-global-menu-existing-v01.py', '4ded612697923ef29eb0ef45a6a8347b4f06564f892039991cb9e474259a91b8')
 
 
 def pinned(path, expected):

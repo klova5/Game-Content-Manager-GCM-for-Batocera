@@ -35,7 +35,7 @@ def load(path, expected):
 
 def dependencies():
     copier = load(ROOT / "gcm-switch-managed-copy-measured-v01-space-v01.py",
-        "b03051254ecf402b48b16c15a548cd865268430286e61b4cbbf2723f91c121d6")
+        "99aab36d48ac30a85de84da2c259ea4a40e18c92ccf7a67c32c297d8c599bfaf")
     integrity = load(ROOT / "citron-installed-integrity.py",
         "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d")
     planner = load(ROOT / "citron-registration-plan.py",
