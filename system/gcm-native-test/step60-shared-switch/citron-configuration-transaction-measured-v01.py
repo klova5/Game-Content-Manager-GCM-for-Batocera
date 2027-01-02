@@ -69,7 +69,7 @@ def commit(application_id, desired, expected_hash, *,
         "48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3",
         "shared_config_editor")
     rows = load(ROOT / "citron-installed-rows-measured-v01.py",
-        "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44",
+        "7c94e3f7851fc51c56297b2fda5526826bf37f9a7ded4736f1da8db4bb49ec14",
         "shared_config_reader")
     config_path = Path(config_path)
     if config_path.is_symlink():

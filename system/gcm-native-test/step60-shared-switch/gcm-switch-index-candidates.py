@@ -36,7 +36,7 @@ def candidates(rom, content_type):
     before = parser.stat_identity(rom.stat())
     base_reader = load(
         Path(__file__).resolve().parent / "gcm-switch-base-identity.py",
-        "18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114", "shared_base_identity")
+        "f77f1adce84c0e97ce92294f9c32bb76a2e61625a1455b9604134e6b1849757d", "shared_base_identity")
     game = base_reader.identify(rom)
     if game["content_type"] != "application":
         raise ValueError("Base application required")

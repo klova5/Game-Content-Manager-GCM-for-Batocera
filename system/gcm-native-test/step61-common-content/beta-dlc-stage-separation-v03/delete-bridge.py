@@ -2,12 +2,12 @@
 import argparse,contextlib,fcntl,hashlib,importlib.util,json,os,re,stat,subprocess,sys,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df'
-MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': '4ded612697923ef29eb0ef45a6a8347b4f06564f892039991cb9e474259a91b8', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': 'a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': 'd323da81971b1d2496f5cea5c3556b0209edf1efdc7c3b21b2a258c09e6a5bc7'}
-ACTIVATION_SHA='35c690fb240ebce629895967e99c79124a09b5e39151c8ef4b0b8dc17db904db'
+WORKFLOW_SHA='82925125015bc459d3ef6dac7afe5efe516b2d223eac280557da7c53b941edd6'
+MENU_PINS={'step61-common-content/gcm-global-menu-existing-v01.py': '4ae5c285c5a52499076b2248d329bed2612bd39e7e203368423cd67d252a585b', 'step61-common-content/beta-global-update-v01/gcm-global-update-workflow-v01.py': '82925125015bc459d3ef6dac7afe5efe516b2d223eac280557da7c53b941edd6', 'step61-common-content/beta-native-folder-batch-v06/gcm-native-folder-batch-v01.py': 'd323da81971b1d2496f5cea5c3556b0209edf1efdc7c3b21b2a258c09e6a5bc7'}
+ACTIVATION_SHA='3557a296fa06912c9622ef7e876b9ca3aa25de83dcbb92a9aac7eaf5e0888933'
 def dlc_identity():
  p=COMMON/'beta-dlc-stage-separation-v03/gcm-dlc-stage-workflow-v01.py'
- if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='ee91f5f24fb67aee6433f164861c2ffa57a77b71e898e481708301c1813e13a0':raise ValueError('DLC identity delete bridge changed')
+ if any(q.is_symlink() for q in (p,*p.parents)) or hashlib.sha256(p.read_bytes()).hexdigest()!='b0bb86b4f650ed3b7a4aade043493cb7a068c89fb9c59a6af9b80ece3aaa7ff0':raise ValueError('DLC identity delete bridge changed')
  spec=importlib.util.spec_from_file_location('dlc_identity_delete',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 
 def workflow():

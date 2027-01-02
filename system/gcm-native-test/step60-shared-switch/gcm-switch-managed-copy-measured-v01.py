@@ -27,10 +27,10 @@ def dependencies():
         "46324ea4b4e14964efc2c0fe148bf11024511d96da43c643bce8c5d8c773a7c4",
         "shared_copy_engine")
     store = load(ROOT / "gcm-switch-verification-store.py",
-        "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195",
+        "d06f4668656f99c820aff01f5a1e4a4fb2b32a6a7261571fccd659dc0f73e177",
         "shared_proofs")
     engine = load(ROOT / "gcm-switch-content-engine-measured-v01.py",
-        "87a073c8fbfea4a50a1c3ddd85d7e359a352c5b28960006fe593ae8ad737ccb6",
+        "d8a0c048c21de408ce794b12b96e67ad1be2bd25caa30e7ea6dc1127ce119a39",
         "shared_content")
     return shared, store, engine
 

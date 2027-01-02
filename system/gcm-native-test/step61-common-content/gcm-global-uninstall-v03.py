@@ -4,7 +4,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
-PINS={'gcm-ps4-dlc-uninstall-v01.py': 'e8419c5ef1276d9bc419e7b47a88f407d0b50e4b7904430029669b2a2818e2f3', 'gcm-switch-dlc-uninstall-v01.py': '7ad21c320ae84e44d31ca3127e1271b6cdf40cd286b85ba0289a63f3df2df6be'}
+PINS={'gcm-ps4-dlc-uninstall-v01.py': 'e8419c5ef1276d9bc419e7b47a88f407d0b50e4b7904430029669b2a2818e2f3', 'gcm-switch-dlc-uninstall-v01.py': '4963dd7c779f4c7e3d00ef4e3ef42dabd70ddfd459d41b13048e011b5a4982b1'}
 
 def load(name):
  p=ROOT/name

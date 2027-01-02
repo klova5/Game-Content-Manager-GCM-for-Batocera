@@ -22,7 +22,7 @@ def record(copy_report, proof):
     legacy = load(LEGACY,
         "19e01da73ec4cb15e08aa4f38fa855314822f2fb32ed0148cd23c435c46f1c3a")
     store = load(ROOT / "gcm-switch-verification-store.py",
-        "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
+        "d06f4668656f99c820aff01f5a1e4a4fb2b32a6a7261571fccd659dc0f73e177")
     kind = proof.get("content_type")
     if kind not in ("update", "dlc") or copy_report.get("state") != "READY":
         raise ValueError("Verified READY update/DLC copy required")

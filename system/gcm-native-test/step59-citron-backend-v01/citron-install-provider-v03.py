@@ -14,7 +14,7 @@ TITLE = "0100152000022800"
 
 DEPENDENCIES = {
     "citron-install-provider-v02.py": "7b40c2b547c626dfe08a5c04c130118915127872875c705a71f9a60354991f28",
-    "citron-package-verify-v03.py": "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d",
+    "citron-package-verify-v03.py": "bb55e6eb0aa1d02e73e9191ca4df3c75b0eadabd8e2f5c228578d22d4586c886",
     "citron-update-registration-transaction-v03.py": "93ccbe859b7e64579dbd4494e35df6b4b9a6b0e2bef5c811d9df328fdf2f1044",
     "citron-update-inventory-snapshot-v03.py": "53d626ebefdccf3886cdd840b29bf58d3e036459300b4f5f41a82a8fdc57c707",
     "citron-dlc-toggle.py": "ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c",

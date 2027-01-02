@@ -2,8 +2,8 @@
 import argparse,contextlib,hashlib,importlib.util,json,os,re,time,uuid
 from pathlib import Path
 COMMON=Path('/userdata/system/gcm-native-test/step61-common-content')
-WORKFLOW_SHA='a29e48f4334701905e106fcaa4fcea8e4691765da3f5478af362e44fea2d57df'
-PINS={'step61-common-content/gcm-platform-global-backend-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-lifecycle-v01-space-v01-lookup-v01.py': 'bd561b81506cdbda0aa29970abacd471ef118490ea2ae1aa12088c99f1779f60', 'step60-shared-switch/citron-installed-rows-measured-v01.py': '30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44', 'step60-shared-switch/citron-content-plan.py': '969947f8fbd844bc07728d4a235a9e7bb30bc7592fd6681eb47054cc3de185ff', 'step59-citron-backend-v01/citron-config-preview.py': '48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3'}
+WORKFLOW_SHA='82925125015bc459d3ef6dac7afe5efe516b2d223eac280557da7c53b941edd6'
+PINS={'step61-common-content/gcm-platform-global-backend-unified-v01-prepared-action-v01-file-reuse-v01-item-progress-v01-lifecycle-v01-space-v01-lookup-v01.py': 'bd561b81506cdbda0aa29970abacd471ef118490ea2ae1aa12088c99f1779f60', 'step60-shared-switch/citron-installed-rows-measured-v01.py': '7c94e3f7851fc51c56297b2fda5526826bf37f9a7ded4736f1da8db4bb49ec14', 'step60-shared-switch/citron-content-plan.py': '969947f8fbd844bc07728d4a235a9e7bb30bc7592fd6681eb47054cc3de185ff', 'step59-citron-backend-v01/citron-config-preview.py': '48387f6f5157aaf22f9763813006fce44dbad8828da6c7c78c4351f851fc41a3'}
 def load(path,expected):
  path=Path(path)
  if any(p.is_symlink() for p in (path,*path.parents)) or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:raise ValueError('Activation dependency changed: '+path.name)

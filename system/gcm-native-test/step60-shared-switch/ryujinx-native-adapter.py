@@ -28,7 +28,7 @@ def controller(rom):
     rom = Path(rom).resolve(strict=True)
     before = identity(rom)
     reader = load(ROOT / "gcm-switch-base-identity.py",
-        "18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114")
+        "f77f1adce84c0e97ce92294f9c32bb76a2e61625a1455b9604134e6b1849757d")
     game = reader.identify(rom)
     if game["content_type"] != "application":
         raise ValueError("Base application required")

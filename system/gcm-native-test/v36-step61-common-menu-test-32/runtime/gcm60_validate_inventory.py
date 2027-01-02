@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 path = Path("/userdata/system/gcm-native-test/step60-shared-switch/citron-installed-integrity.py")
-expected = "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d"
+expected = "9bce6713108b056917daf4bd25af8f69658736a2069e0bafd1afa9cd0a82ce9d"
 if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
     raise SystemExit("Global installed-inventory validator changed")
 spec = importlib.util.spec_from_file_location("global_inventory_validation", path)

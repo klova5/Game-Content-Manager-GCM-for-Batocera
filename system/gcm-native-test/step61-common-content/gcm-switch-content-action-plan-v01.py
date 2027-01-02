@@ -11,9 +11,9 @@ import stat
 SHARED=Path('/userdata/system/gcm-native-test/step60-shared-switch')
 MANAGED=Path('/userdata/system/game-content')
 PINS={
- 'ryujinx-installed-integrity-v02.py':'43561ec458fe14f290b4b5b0f43135136cabba61f4cc9094dfc56e3f46e0aeb6',
- 'citron-installed-integrity.py':'6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d',
- 'gcm-switch-base-identity.py':'18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114'}
+ 'ryujinx-installed-integrity-v02.py':'d481101e58e29364720fd141687a3ae0fd0b6d12e1b280fe66b8f6cb12132f3a',
+ 'citron-installed-integrity.py':'9bce6713108b056917daf4bd25af8f69658736a2069e0bafd1afa9cd0a82ce9d',
+ 'gcm-switch-base-identity.py':'f77f1adce84c0e97ce92294f9c32bb76a2e61625a1455b9604134e6b1849757d'}
 
 def safe(value):
  p=Path(value)
@@ -39,7 +39,9 @@ def paths(record,emulator):
 def checked(record,emulator):
  if not re.fullmatch('[0-9A-Fa-f]{16}',record.get('title_id','')):raise ValueError('Invalid content title identity')
  if record.get('content_type') not in ('update','dlc'):raise ValueError('Unsupported content kind')
- if record.get('primary_content_hashes_verified') is not True or record.get('present_content_hashes_verified') is not True:
+ full=record.get('primary_content_hashes_verified') is True and record.get('present_content_hashes_verified') is True
+ header=emulator=='ryujinx' and record.get('verification')=='HEADER' and record.get('header_structure_verified') is True  # GCM 5.0 header check
+ if not (full or header):
   raise ValueError('Current installed-file proof required')
  result=[]
  for i,p in enumerate(paths(record,emulator)):

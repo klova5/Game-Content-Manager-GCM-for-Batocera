@@ -18,12 +18,12 @@ SWITCH = T / 'step60-shared-switch'
 COMPONENTS = T / 'step59-citron-backend-v01'
 STATE = T / 'step61-common-content/state/switch-dlc-inplace'
 PINS = {
-    'ryujinx_integrity': (SWITCH / 'ryujinx-installed-integrity-v02-measured-v01.py', '2ec3df067ce128ff08075aea414aef5c34fe1b95e791ab4070010948d466b137'),
-    'citron_catalog': (SWITCH / 'citron-content-catalog.py', 'f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888'),
-    'citron_integrity': (SWITCH / 'citron-installed-integrity.py', '6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d'),
-    'citron_rows': (SWITCH / 'citron-installed-rows-measured-v01.py', '30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44'),
+    'ryujinx_integrity': (SWITCH / 'ryujinx-installed-integrity-v02-measured-v01.py', 'e058970c0a8c1427487d9cd031b93af9ea6dd664f153d524d201298ec2670b92'),
+    'citron_catalog': (SWITCH / 'citron-content-catalog.py', '40621a8c6e1b678ca02ec92a4d6f56f01438be939b9ec856b14ee6bb9a424243'),
+    'citron_integrity': (SWITCH / 'citron-installed-integrity.py', '9bce6713108b056917daf4bd25af8f69658736a2069e0bafd1afa9cd0a82ce9d'),
+    'citron_rows': (SWITCH / 'citron-installed-rows-measured-v01.py', '7c94e3f7851fc51c56297b2fda5526826bf37f9a7ded4736f1da8db4bb49ec14'),
     'citron_plan': (SWITCH / 'citron-content-plan.py', '969947f8fbd844bc07728d4a235a9e7bb30bc7592fd6681eb47054cc3de185ff'),
-    'citron_transaction': (SWITCH / 'citron-configuration-transaction-measured-v01.py', 'ff96424fffac01ed98e5784a5fba3aa0a697da056e435d827f2e92f3e82167be'),
+    'citron_transaction': (SWITCH / 'citron-configuration-transaction-measured-v01.py', '90c5d335c51344e5d5a2ba01103e7454861a24a188df9a769fddb4f5485b46cb'),
     'citron_toggle': (COMPONENTS / 'citron-dlc-toggle.py', 'ed1c3a66fcc885144fca20541e5b660eebf49dd751b42d02c860253a7c032a9c'),
     'citron_nand': (COMPONENTS / 'citron-nand-verify-v02.py', '359289de9b15656dee8e8724c01b8d01b5e4d33468192cf3b8dd95430c9db212'),
 }
@@ -182,12 +182,13 @@ def ryujinx_store_update(roms, fresh_proofs=None, progress=print):
             if source.suffix.lower() != '.nsp':
                 raise ValueError('Registered container type requires additional support')
             old = prior_records.get(str(source))
-            if old is not None and prior_ids.get(item['path']) == files.get(item['path']) and old.get('content_type') == kind:
+            if (old is not None and prior_ids.get(item['path']) == files.get(item['path']) and old.get('content_type') == kind
+                    and old.get('verification') == 'HEADER'):
                 return dict(old), True
             given = fresh_proofs.get(os.path.realpath(source))
             if given is not None and given[0] == files.get(item['path']):
                 return dict(given[1]), False
-            return engine.verify(rom, source, kind), False
+            return engine.verify(rom, source, kind, level='header'), False  # GCM 5.0 header check
 
         outcome = parallel(lambda i: check(rows[i]), range(len(rows)))
         records, problems = [], []
@@ -198,8 +199,7 @@ def ryujinx_store_update(roms, fresh_proofs=None, progress=print):
             if ok:
                 proof, was_reused = value
                 if (proof['application_id'] != snapshot['application_id'] or proof['content_type'] != kind
-                        or proof.get('status') != 'PASS' or proof.get('primary_content_hashes_verified') is not True
-                        or proof.get('present_content_hashes_verified') is not True):
+                        or proof.get('status') != 'PASS' or not integrity.verified(proof)):
                     ok, value = False, 'Registered package proof mismatch'
                 else:
                     proof.update(registered_path=str(source), origin='Ryujinx', active=bool(item.get('active')))
@@ -273,7 +273,7 @@ def ryujinx_register(rom, packages, progress=print):
             progress('RYUJINX: nothing new to register')
             return {'registered': 0, 'already': len(packages), 'failed': []}
         progress('RYUJINX: verifying %d new DLC' % len(wanted))
-        checks = parallel(lambda s: (integrity.identity(s), engine.verify(rom, Path(s), 'dlc')), [s for s, _ in wanted])
+        checks = parallel(lambda s: (integrity.identity(s), engine.verify(rom, Path(s), 'dlc', level='header')), [s for s, _ in wanted])
         failed, entries, proofs = [], [], {}
         for source, title in wanted:
             ok, value = checks[source]

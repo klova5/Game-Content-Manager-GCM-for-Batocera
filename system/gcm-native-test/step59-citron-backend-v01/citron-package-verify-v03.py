@@ -34,7 +34,7 @@ def dependencies():
     return loaded["citron-cnmt-parser.py"], loaded["citron-nsp-identity.py"]
 
 
-def verify_records(stream, entries, meta_name, records, content_type, parser):
+def verify_records(stream, entries, meta_name, records, content_type, parser, hashes=True):
     expected = {meta_name}
     seen = {meta_name}
     missing_delta = []
@@ -67,7 +67,8 @@ def verify_records(stream, entries, meta_name, records, content_type, parser):
         expected.add(member)
         if entries[member][1] != size:
             raise ValueError("Referenced NCA size mismatch")
-        if parser.sha256_member(stream, entries[member], member) != expected_hash:
+        # GCM 5.0 header check (hashes=False): presence and sizes only, as the emulator reads it
+        if hashes and parser.sha256_member(stream, entries[member], member) != expected_hash:
             raise ValueError("Referenced NCA hash mismatch")
     if primary_count == 0:
         raise ValueError("No primary content records")
@@ -75,14 +76,21 @@ def verify_records(stream, entries, meta_name, records, content_type, parser):
     if actual != expected:
         raise ValueError("Unverified extra NCA members")
     return {
-        "primary_content_hashes_verified": True,
-        "present_content_hashes_verified": True,
+        "primary_content_hashes_verified": bool(hashes),
+        "present_content_hashes_verified": bool(hashes),
         "full_cnmt_record_set_present": not missing_delta,
         "missing_delta_records": missing_delta,
         "verified_primary_records": primary_count,
     }
 
-def verify(package, application_id, content_type):
+def fingerprint(title_id, version, meta_name, records):
+    """GCM 5.0 header check: identifies the package content by its metadata (the content list with each part's
+    declared SHA-256 and size), without reading the parts. Same content list means the same update or DLC."""
+    rows = sorted((r["type_number"], r["content_id"], r["sha256"], r["size"]) for r in records)
+    text = "%s|%s|%s|%r" % (title_id, version, meta_name.lower(), rows)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def verify(package, application_id, content_type, hashes=True):
     package = Path(package)
     if package.is_symlink() or not package.is_file():
         raise ValueError("Regular package file required")
@@ -141,8 +149,9 @@ def verify(package, application_id, content_type):
                 raise ValueError("Internal metadata mismatch")
 
             content = verify_records(
-                stream, entries, name, cnmt["records"], content_type, parser
+                stream, entries, name, cnmt["records"], content_type, parser, hashes
             )
+            header_id = fingerprint(identity["title_id"], identity["internal_version"], name, cnmt["records"])
             display = {}
             if content_type == "update":
                 controls = [r for r in cnmt["records"] if r["type_number"] == 3]
@@ -189,7 +198,7 @@ def verify(package, application_id, content_type):
                 }
 
 
-    package_hash = digest(package)
+    package_hash = digest(package) if hashes else header_id
     if parser.stat_identity(before) != parser.stat_identity(package.stat()):
         raise ValueError("Package changed during verification")
 
@@ -205,4 +214,6 @@ def verify(package, application_id, content_type):
         "cnmt_content_hashes_verified": content["full_cnmt_record_set_present"],
         "full_package_integrity_verified": False,
         "citron_registration_verified": False,
+        **({} if hashes else {"verification": "HEADER", "sha256_kind": "CONTENT_LIST_FINGERPRINT",
+                              "header_structure_verified": True}),
     }

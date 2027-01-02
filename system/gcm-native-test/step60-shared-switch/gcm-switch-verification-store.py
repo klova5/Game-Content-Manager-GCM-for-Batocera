@@ -38,8 +38,12 @@ def valid(proof):
         or proof.get("boot_id") != boot()
         or proof.get("base_metadata_verified") is not True
         or proof.get("identity_match") is not True
-        or proof.get("primary_content_hashes_verified") is not True
-        or proof.get("present_content_hashes_verified") is not True
+        or not (
+            (proof.get("primary_content_hashes_verified") is True
+             and proof.get("present_content_hashes_verified") is True)
+            # GCM 5.0 header check: marked HEADER, structure checked, no content hashes claimed
+            or (proof.get("verification") == "HEADER"
+                and proof.get("header_structure_verified") is True))
         or proof.get("import_authorized") is not False
         or proof.get("changes_performed") is not False
         or type(proof.get("internal_version")) is not int

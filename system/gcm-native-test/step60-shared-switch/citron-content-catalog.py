@@ -35,7 +35,7 @@ def identity(path):
 def dependencies():
     path = COMPONENTS / "citron-package-verify-v03.py"
     if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != \
-            "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d":
+            "bb55e6eb0aa1d02e73e9191ca4df3c75b0eadabd8e2f5c228578d22d4586c886":
         raise ValueError("Shared package verifier changed")
     spec = importlib.util.spec_from_file_location("catalog_packages", path)
     module = importlib.util.module_from_spec(spec)

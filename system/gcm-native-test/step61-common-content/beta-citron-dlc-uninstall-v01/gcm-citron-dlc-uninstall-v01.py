@@ -12,7 +12,7 @@ from pathlib import Path
 COMMON = Path(os.environ.get('GCM_COMMON', '/userdata/system/gcm-native-test/step61-common-content'))
 GAME_CONTENT = Path(os.environ.get('GCM_GAME_CONTENT', '/userdata/system/game-content'))
 INPLACE = COMMON / 'beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py'
-INPLACE_SHA = os.environ.get('GCM_INPLACE_SHA', '7d67e1c6d4df7a62183d5c5c4e863c49e88b8971fe7e2b0c3dd7b71395642acd')
+INPLACE_SHA = os.environ.get('GCM_INPLACE_SHA', 'd4b2fcae9c9338ab535d69e3a1335da12496fe796cb44477ffdf8c90e6b1b97a')
 
 
 def module():

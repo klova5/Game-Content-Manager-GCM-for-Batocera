@@ -14,7 +14,7 @@ import uuid
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
 SHARED=ROOT.parent/'step60-shared-switch'
 MANAGED=Path('/userdata/system/game-content')
-PINS={'gcm-uninstall-transaction-v01.py': '1ee99982bc125d9a39309640cd3281015dfbf4db6826b7790ed9aab1318d9eec', 'gcm-content-removal-transaction-v01.py': '16e5c3a5274c6a4e7137fc31ba0b301d48309e64901675d98c975f677d32adb2', 'gcm-switch-content-action-plan-v01.py': '0053f2d0cd475e0409c09d3d5b227d86836dce8d87246f0fd3af01109a94bd44'}
+PINS={'gcm-uninstall-transaction-v01.py': '1ee99982bc125d9a39309640cd3281015dfbf4db6826b7790ed9aab1318d9eec', 'gcm-content-removal-transaction-v01.py': '16e5c3a5274c6a4e7137fc31ba0b301d48309e64901675d98c975f677d32adb2', 'gcm-switch-content-action-plan-v01.py': '22ee8a1014617b9631243b4a222c695d5fc0d27a45984c0c366ec53ac51c35ab'}
 
 def load(name):
  p=ROOT/name

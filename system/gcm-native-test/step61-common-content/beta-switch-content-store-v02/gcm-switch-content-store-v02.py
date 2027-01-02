@@ -25,7 +25,7 @@ STORE = CONTENT / 'switch'
 OLD_CITRON = CONTENT / 'citron-registered'
 REVIEW = STORE / '.gcm-duplicates-review'
 INPLACE = (GCM / 'step61-common-content/beta-switch-dlc-inplace-v02/gcm-switch-dlc-inplace-v02.py',
-           '7d67e1c6d4df7a62183d5c5c4e863c49e88b8971fe7e2b0c3dd7b71395642acd')
+           'd4b2fcae9c9338ab535d69e3a1335da12496fe796cb44477ffdf8c90e6b1b97a')
 KIND_DIR = {'dlc': 'dlc', 'update': 'updates'}
 _INPLACE = []
 
@@ -60,12 +60,14 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def copy_verified(source, destination, expected_sha, progress):
-    """Copy source to destination; the bytes written must hash to expected_sha."""
+def copy_verified(source, destination, expected_sha, progress, header=False):
+    """Copy source to destination; the bytes written must hash to expected_sha.
+    header=True (GCM 5.0, header-checked package, no whole-file SHA-256 on record): one read of the original and
+    one write; the bytes written are the bytes read, and the emulator is pointed at the copy only afterwards."""
     m = inplace()
     destination = m.safe(destination)
     if destination.exists():
-        if sha256_file(destination) != expected_sha:
+        if sha256_file(destination) != (sha256_file(source) if header else expected_sha):
             raise ValueError('A different file already uses the store name: ' + str(destination))
         return 'reused'
     destination.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
@@ -80,7 +82,7 @@ def copy_verified(source, destination, expected_sha, progress):
         after = os.stat(source)
         if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
             raise ValueError('Original changed while copying: ' + str(source))
-        if h.hexdigest() != expected_sha:
+        if not header and h.hexdigest() != expected_sha:
             raise ValueError('Copy does not match the verified package hash: ' + Path(source).name)
         os.utime(temporary, ns=(before.st_atime_ns, before.st_mtime_ns))
         os.replace(temporary, destination)
@@ -206,7 +208,8 @@ def ryujinx_copy(rom, kind, tokens, progress):
             continue
         source = record['registered_path']
         destination = store_dir(kind, row['app']) / Path(source).name
-        result = copy_verified(source, destination, record['sha256'], progress)
+        result = copy_verified(source, destination, record['sha256'], progress,
+                               header=record.get('verification') == 'HEADER')
         copied += result == 'copied'
         if result == 'copied':
             created.append(destination)
@@ -504,6 +507,28 @@ def migrate(roms, dry_run, progress):
 
 
 # ------------------------------------------------------------------ entry
+def install(rom, emulator, kind, token, mode, progress):
+    """GCM 5.0 INSTALL for the Ryujinx family: REGISTER IN PLACE (instant, the file stays where it is) or COPY TO
+    GCM STORAGE (registered, then copied into GCM's store with one read and the emulator pointed at the copy)."""
+    if canonical(emulator) != 'ryujinx':
+        raise ValueError('Register in place / copy to GCM storage is for the Ryujinx family in this version')
+    if kind != 'update':
+        raise ValueError('DLC are registered in place by VERIFY; use COPY SELECTED TO GCM to copy them')
+    if mode not in ('inplace', 'copy'):
+        raise ValueError('Choose register in place or copy to GCM storage')
+    try:
+        source = Path(bytes.fromhex(token).decode('utf-8'))
+    except ValueError:
+        raise ValueError('Invalid update token')
+    if not source.is_absolute() or '..' in source.parts:
+        raise ValueError('Invalid update path')
+    result = inplace().ryujinx_register_update(rom, source, progress)
+    copied = 0
+    if mode == 'copy' and not in_store(result['path']):
+        copied = ryujinx_copy(rom, 'update', [str(result['path']).encode().hex()], progress)['copied']
+    return {'registered': result['registered'], 'already': result['already'], 'copied': copied, 'mode': mode}
+
+
 def canonical(emulator):
     e = {'ryujinx-emu': 'ryujinx', 'citron': 'citron-emu'}.get(emulator, emulator)
     if e not in ('ryujinx', 'citron-emu'):
@@ -513,7 +538,8 @@ def canonical(emulator):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('action', choices=('list', 'copy', 'migrate'))
+    p.add_argument('action', choices=('list', 'copy', 'migrate', 'install'))
+    p.add_argument('--mode', choices=('inplace', 'copy'))
     p.add_argument('--rom', action='append', default=[])
     p.add_argument('--emulator')
     p.add_argument('--type', choices=('dlc', 'update'), default='dlc')
@@ -538,6 +564,12 @@ def main():
         return
     if not a.confirm:
         raise ValueError('Confirm the copy with --confirm')
+    if a.action == 'install':
+        if not a.tokens or ',' in a.tokens:
+            raise ValueError('Select one update to install')
+        result = install(a.rom[0], a.emulator, a.type, a.tokens, a.mode, log)
+        print('OK\tINSTALL\t' + '\t'.join('%s=%s' % (k.upper(), v) for k, v in result.items()))
+        return
     tokens = [t for t in a.tokens.split(',') if t]
     if not tokens or len(tokens) != len(set(tokens)):
         raise ValueError('Select at least one item, each once')

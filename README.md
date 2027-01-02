@@ -63,6 +63,11 @@ Release `GCM-v5.0`, for Batocera 44 stable.
   Selecting a folder asks SCAN FOLDER (that folder and the folders in it) or BROWSE FOLDER; selecting a file asks
   "Scan this file?". What it finds is added to the earlier scan results; if the file or folder holds nothing for
   this game, GCM says why (for example, which game a package is for). B goes back one folder.
+- **Ryujinx family (Ryujinx, Ryujinx-canary, Kenji-NX, Emuendo) as fast as the emulator's own menus:**
+  VERIFY reads only the package header and content list (game, type, version, every part present with the right
+  size), as the emulator does, instead of hashing the whole file; results are marked as header-checked. INSTALL
+  asks each time: REGISTER IN PLACE (instant; the update stays on its drive) or COPY TO GCM STORAGE (copied in one
+  read, then the emulator uses the copy). Originals are never changed; APPLY still selects the update.
 - **Instant re-checks of Switch updates and DLC:** GCM reuses a verification result while the file is provably
   unchanged (same device, inode, size, modification and change times). Packages in GCM's own storage stay
   verified across reboots; a copy GCM makes of a verified package is recorded as verified. Any change to a file

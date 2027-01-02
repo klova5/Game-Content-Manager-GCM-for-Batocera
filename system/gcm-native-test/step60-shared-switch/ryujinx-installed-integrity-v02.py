@@ -20,9 +20,9 @@ def load(path, expected):
 
 def dependencies():
     adapter = load(ROOT / "ryujinx-native-adapter.py",
-        "cae680155a7ccb460ec07211664c31bf61ff486805791ba7d12c7714a6b5268b")
+        "e592fbe14c7b0a09fc0a94cd99fbff5199458b0174b71cadf9244abfee109358")
     engine = load(ROOT / "gcm-switch-content-engine.py",
-        "77464436a3b2d0c76a9513ad74eaf48f977e7f436011f3d1766918e57e614266")
+        "abd82c4e7bc532b603fc9dd5eb8c1a3d1dc26c92026b6f2ff4d361e08ae6395e")
     return adapter, engine
 
 def identity(path):
@@ -40,6 +40,13 @@ def capture(snapshot):
         for kind in ("updates", "dlc")
         for item in snapshot["registered"][kind]
     }
+
+def verified(proof):
+    """Full content hashes, or the GCM 5.0 header check (marked HEADER, no content hashes claimed)."""
+    return ((proof.get("primary_content_hashes_verified") is True
+             and proof.get("present_content_hashes_verified") is True)
+            or (proof.get("verification") == "HEADER"
+                and proof.get("header_structure_verified") is True))
 
 def refresh(roms):
     adapter, engine = dependencies()
@@ -63,12 +70,12 @@ def refresh(roms):
                         "Registered base-game container requires bundled-content inspection")
                 if source.suffix.lower() != ".nsp":
                     raise ValueError("Registered container type requires additional support")
-                proof = engine.verify(rom, source, kind)
+                # GCM 5.0: Ryujinx-family content is header-checked, as the emulator reads it
+                proof = engine.verify(rom, source, kind, level="header")
                 if (proof["application_id"] != snapshot["application_id"]
                     or proof["content_type"] != kind
                     or proof.get("status") != "PASS"
-                    or proof.get("primary_content_hashes_verified") is not True
-                    or proof.get("present_content_hashes_verified") is not True):
+                    or not verified(proof)):
                     raise ValueError("Registered package proof mismatch")
                 records.append({
                     **proof,
@@ -142,6 +149,9 @@ def validate(rom):
     game = result.get("games", {}).get(rom)
     if not isinstance(game, dict):
         raise ValueError("Selected game requires installed-content verification")
+    if any(item.get("verification") != "HEADER" for item in game.get("records", [])):
+        # GCM 5.0: recorded before the header check; refreshed like a record from an earlier boot
+        raise ValueError("Fresh Ryujinx integrity snapshot required")
     current = adapter.snapshot(rom)
     if (registration_identity(current) !=
             registration_identity(game["native_snapshot"])

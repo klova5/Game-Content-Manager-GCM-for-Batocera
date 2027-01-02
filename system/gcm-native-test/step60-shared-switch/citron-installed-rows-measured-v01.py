@@ -59,9 +59,9 @@ def records(rom, content_type):
     if content_type not in ("update", "dlc"):
         raise ValueError("Unsupported content type")
     base_reader = load("gcm-switch-base-identity-measured-v01.py",
-        "6e57796ac7955c5dc9b31e32c7f940dfd40c47a9ce4c0853f2167a21dbd613de")
+        "8f75b9d790613c697096e3228d0a376fc9933b2fa50d9895ddcb74f8e85aeb34")
     integrity = load("citron-installed-integrity.py",
-        "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d")
+        "9bce6713108b056917daf4bd25af8f69658736a2069e0bafd1afa9cd0a82ce9d")
     application = base_reader.identify(rom)["application_id"]
     inventory = integrity.validate()
     selected = [

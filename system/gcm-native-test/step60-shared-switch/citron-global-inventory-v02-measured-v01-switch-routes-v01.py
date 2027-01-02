@@ -20,9 +20,9 @@ def load(name, expected):
 
 def query(rom, content_type):
     native = load("citron-installed-rows-measured-v01.py",
-        "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44")
+        "7c94e3f7851fc51c56297b2fda5526826bf37f9a7ded4736f1da8db4bb49ec14")
     shared = load("gcm-switch-candidate-cache-measured-v01-switch-routes-v01.py",
-        "5d26e48d64d8fea60b9bf1658c525c31f4e46f52accbf74c17e8fba438371a9f")
+        "de8a85d4c1f6481298d01bebe49501667e285f042bdc03ea98d5910b2f4dc982")
     before = native.CONFIG.read_bytes()
     application, installed = native.records(rom, content_type)
     output = native.rows(rom, content_type)
@@ -63,7 +63,7 @@ def query(rom, content_type):
 
 def summary(rom):
     native = load("citron-installed-rows-measured-v01.py",
-        "30dde7d6a6ab581940611f2977757d8afac8a18c3e00a4bcfb2e93a03e23ae44")
+        "7c94e3f7851fc51c56297b2fda5526826bf37f9a7ded4736f1da8db4bb49ec14")
     before = native.CONFIG.read_bytes()
     updates = [line.split("\t") for line in native.rows(rom, "update")]
     dlc = [line.split("\t") for line in native.rows(rom, "dlc")]

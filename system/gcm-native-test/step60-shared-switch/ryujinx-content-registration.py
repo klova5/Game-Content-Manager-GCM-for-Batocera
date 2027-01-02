@@ -36,9 +36,9 @@ def register(rom, managed, proof, *, native, read_game,
     planner = load("ryujinx-registration-plan.py",
         "282d0db06087279b264bac6cf9a2a1ae28b1719b22fb64f175d0aa2fa33dbcd7")
     operations = load("ryujinx-global-backend.py",
-        "811049cdf1bc5ad98a5e5fcfd903aaee32d4ebaf6131a0276b79d0e27cd04d48")
+        "e17a8987c9a96d6a3378625a96c74ee2c0c88c1460a8f43d0b8a900fca298a53")
     adapter = load("ryujinx-native-adapter.py",
-        "cae680155a7ccb460ec07211664c31bf61ff486805791ba7d12c7714a6b5268b")
+        "e592fbe14c7b0a09fc0a94cd99fbff5199458b0174b71cadf9244abfee109358")
     _, _, writer = operations.dependencies()
     managed = Path(managed)
     if managed.is_symlink() or not managed.is_file():

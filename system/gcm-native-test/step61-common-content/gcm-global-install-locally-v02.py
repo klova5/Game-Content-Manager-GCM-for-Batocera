@@ -3,7 +3,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 ROOT=Path('/userdata/system/gcm-native-test/step61-common-content')
-PINS={'gcm-global-install-locally-v01.py': '58043a4915c5c0890bdd061935bad7d6e2c4070f27e65a86e9b6b93f029eb2b2', 'gcm-switch-install-locally-v01.py': 'd93e666c729ee012ac234ea96fe1d43346b67c844722e1e5d71b62e85c7e95b1'}
+PINS={'gcm-global-install-locally-v01.py': '58043a4915c5c0890bdd061935bad7d6e2c4070f27e65a86e9b6b93f029eb2b2', 'gcm-switch-install-locally-v01.py': '878060e3fa320e353463c6c7017785a5e5bfa819fd30e366f2c60e5a640b88e0'}
 
 def load(name):
  p=ROOT/name

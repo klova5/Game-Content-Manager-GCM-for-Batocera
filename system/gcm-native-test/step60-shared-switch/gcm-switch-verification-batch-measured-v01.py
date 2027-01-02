@@ -124,9 +124,9 @@ def emit(state):
 
 def candidates(rom, emulator):
     engine = dependency("gcm-switch-content-engine-measured-v01.py",
-        "87a073c8fbfea4a50a1c3ddd85d7e359a352c5b28960006fe593ae8ad737ccb6")
+        "d8a0c048c21de408ce794b12b96e67ad1be2bd25caa30e7ea6dc1127ce119a39")
     store = dependency("gcm-switch-verification-store.py",
-        "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
+        "d06f4668656f99c820aff01f5a1e4a4fb2b32a6a7261571fccd659dc0f73e177")
     inventory = engine.candidates(rom, CONTENT_TYPE)
     result = {}
     for group in inventory["groups"]:
@@ -216,13 +216,15 @@ def status(args):
     emit(state)
 
 
-def run_one(rom, item):
+def run_one(rom, item, emulator=None):
     engine = dependency("gcm-switch-content-engine-measured-v01.py",
-        "87a073c8fbfea4a50a1c3ddd85d7e359a352c5b28960006fe593ae8ad737ccb6")
+        "d8a0c048c21de408ce794b12b96e67ad1be2bd25caa30e7ea6dc1127ce119a39")
     store = dependency("gcm-switch-verification-store.py",
-        "07b5e7d7481627f4b4b93ac92a6944cb9bba826cc315f6849dea47b49dcf8195")
+        "d06f4668656f99c820aff01f5a1e4a4fb2b32a6a7261571fccd659dc0f73e177")
     source = bytes.fromhex(item["token"]).decode("utf-8")
-    proof = engine.verify(rom, source, CONTENT_TYPE)
+    # GCM 5.0: Ryujinx-family games get the header check, as the emulator reads the package
+    level = "header" if emulator in ("ryujinx", "ryujinx-emu") else "full"
+    proof = engine.verify(rom, source, CONTENT_TYPE, level=level)
     store.record(proof)
 
 
@@ -238,7 +240,7 @@ def worker(args):
             return 1
     for index, item in enumerate(state['items']):
         try:
-            run_one(base, item)
+            run_one(base, item, state.get('emulator'))
             result = {'status': 'PASS', 'error': ''}
         except Exception as exc:
             result = {'status': 'ERROR', 'error': sanitize(exc)}

@@ -91,7 +91,7 @@ def identify(rom):
     before = identity(rom)
     if rom.suffix.lower() == ".nsp":
         packages = load(COMPONENTS / "citron-package-verify-v03.py",
-            "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d",
+            "bb55e6eb0aa1d02e73e9191ca4df3c75b0eadabd8e2f5c228578d22d4586c886",
             "shared_base_package")
         _, reader = packages.dependencies()
         result = reader.identify(rom)

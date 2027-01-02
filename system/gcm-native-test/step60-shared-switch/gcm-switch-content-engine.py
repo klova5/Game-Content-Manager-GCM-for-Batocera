@@ -14,13 +14,13 @@ DEV = Path("/userdata/system/gcm-native-test/v34-development")
 COMPONENTS = Path("/userdata/system/gcm-native-test/step59-citron-backend-v01")
 PINS = {
     "candidates": (Path(__file__).resolve().parent / "gcm-switch-index-candidates.py",
-        "cfc623d33e13998e91f4d8de9ef214608a959d62c1ec26fd7721e7a4d2ba5472"),
+        "fcf202bade6b55d31b27eb90cb44f31c968f487fe8e3d4e625e23358aff65b2f"),
     "package": (COMPONENTS / "citron-package-verify-v03.py",
-        "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d"),
+        "bb55e6eb0aa1d02e73e9191ca4df3c75b0eadabd8e2f5c228578d22d4586c886"),
     "metadata": (DEV / "gcm-v35-auto-preview.py",
         "2f372c00799df5ce3531d237e3e634e86b0590860ff9b8b1c190cd1617e525d5"),
     "base": (Path(__file__).resolve().parent / "gcm-switch-base-identity.py",
-        "18ab00a10dc86caed544a3c6cbba1ca692bae4f31590975ec7ba566987451114"),
+        "f77f1adce84c0e97ce92294f9c32bb76a2e61625a1455b9604134e6b1849757d"),
     "guard": (DEV / "gcm-v35-guarded-preview.py",
         "0fac479891f22558364124033250f6ec4dc77262339eb0c94a4ffaf3dad4df52"),
 }
@@ -86,8 +86,12 @@ def _persistent(source):
     text = str(source)
     return text.startswith(root + "/") and _filesystem(text) in CTIME_FILESYSTEMS
 
-def _cache_key(base, source, content_type):
-    return hashlib.sha256((str(base) + "\0" + str(source) + "\0" + content_type).encode()).hexdigest()
+def _cache_key(base, source, content_type, level="full"):
+    text = str(base) + "\0" + str(source) + "\0" + content_type + ("" if level == "full" else "\0" + level)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+def _level(proof):
+    return "header" if proof.get("verification") == "HEADER" else "full"
 
 def _cache_read():
     try:
@@ -101,9 +105,9 @@ def _cache_read():
         return {}
     return state["records"]
 
-def _cached(base, source, content_type):
-    proof = _cache_read().get(_cache_key(base, source, content_type))
-    if not isinstance(proof, dict) or proof.get("verifier") != _verifier():
+def _cached(base, source, content_type, level="full"):
+    proof = _cache_read().get(_cache_key(base, source, content_type, level))
+    if not isinstance(proof, dict) or proof.get("verifier") != _verifier() or _level(proof) != level:
         return None
     if (proof.get("status") != "PASS" or proof.get("base") != str(base)
             or proof.get("source") != str(source) or proof.get("content_type") != content_type):
@@ -140,7 +144,7 @@ def _remember(proof):
                         kept[key] = item
                 except Exception:
                     continue
-            kept[_cache_key(proof["base"], proof["source"], proof["content_type"])] = dict(
+            kept[_cache_key(proof["base"], proof["source"], proof["content_type"], _level(proof))] = dict(
                 proof, verifier=_verifier())
             fd, name = tempfile.mkstemp(prefix=".verified-proof-cache-", dir=folder)
             try:
@@ -154,12 +158,14 @@ def _remember(proof):
     except Exception:
         pass
 
-def remember_copy(proof, destination, digest):
+def remember_copy(proof, destination, digest, source_digest=None):
     """GCM copied a verified package into its own storage and read the copy back: the copy has the same bytes
-    (same SHA-256) as the verified file, so the result is recorded for the copy too."""
+    (same SHA-256) as the verified file, so the result is recorded for the copy too. A header-checked result
+    has no whole-file SHA-256, so the caller passes the original's SHA-256 read during the copy instead."""
     try:
         base, copy = inputs(proof["base"], destination)
-        if (proof.get("status") != "PASS" or digest != proof.get("sha256")
+        expected = source_digest if _level(proof) == "header" else proof.get("sha256")
+        if (proof.get("status") != "PASS" or not digest or digest != expected
                 or proof.get("source_stats", [None])[0] != identity(base)):
             return
         record = {key: value for key, value in proof.items() if key != "verifier"}
@@ -182,11 +188,16 @@ def candidates(rom, content_type):
         raise ValueError("Unsupported content type")
     return load("candidates").candidates(rom, content_type)
 
-def verify(rom, package, content_type):
+def verify(rom, package, content_type, level="full"):
+    """level "full": every part's SHA-256 and the guarded update check (reads the whole file).
+    level "header" (GCM 5.0): the game, type, version and package structure from the header and content list,
+    as the emulator reads it; the result says verification HEADER and claims no content hashes."""
     if content_type not in ("update", "dlc"):
         raise ValueError("Unsupported content type")
+    if level not in ("full", "header"):
+        raise ValueError("Unsupported verification level")
     base, source = inputs(rom, package)
-    cached = _cached(base, source, content_type)
+    cached = _cached(base, source, content_type, level)
     if cached is not None:
         return cached
     before = [identity(base), identity(source)]
@@ -207,8 +218,11 @@ def verify(rom, package, content_type):
         if base_cnmt["type"] != 0x80:
             raise ValueError("Selected ROM is not a base application")
         application_id = base_cnmt["title_id"]
-        report = packages.verify(source, application_id, content_type)
-        if content_type == "update":
+        report = packages.verify(source, application_id, content_type, **({"hashes": False} if level == "header" else {}))
+        if content_type == "update" and level == "header":
+            if base_cnmt["related_id"] != report["title_id"]:
+                raise ValueError("Base and update identities are not reciprocal")
+        elif content_type == "update":
             if base_cnmt["related_id"] != report["title_id"]:
                 raise ValueError("Base and update identities are not reciprocal")
             guard = load("guard")
@@ -238,7 +252,10 @@ def verify(rom, package, content_type):
     after = [identity(base), identity(source)]
     if before != after:
         raise ValueError("Base game or content changed during verification")
-    if (report.get("primary_content_hashes_verified") is not True
+    if level == "header":
+        if report.get("verification") != "HEADER" or report.get("header_structure_verified") is not True:
+            raise ValueError("Header check did not pass")
+    elif (report.get("primary_content_hashes_verified") is not True
             or report.get("present_content_hashes_verified") is not True):
         raise ValueError("Required content hash checks did not pass")
     proof = {

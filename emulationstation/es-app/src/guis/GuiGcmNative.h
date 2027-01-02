@@ -3085,6 +3085,38 @@ static std::string gcmV72StoreRun(const std::string& rom, const std::string& emu
         + (action == "copy" ? " --tokens " + gcmV3Quote(tokens) + " --confirm" : std::string()));
 }
 
+// GCM 5.0: Ryujinx-family INSTALL - REGISTER IN PLACE (the update stays where it is, instant) or
+// COPY TO GCM STORAGE (registered, copied into GCM storage in one read, the emulator then uses the copy).
+static std::string gcmV50StoreInstall(const std::string& rom, const std::string& emulator,
+    const std::string& token, const std::string& mode)
+{
+    return gcmV35RunTool("python3 -B " + gcmV3Quote(
+            "/userdata/system/gcm-native-test/step61-common-content/beta-switch-content-store-v02/gcm-switch-content-store-v02.py")
+        + " install --rom " + gcmV3Quote(rom) + " --emulator " + gcmV3Quote(emulator)
+        + " --type update --tokens " + gcmV3Quote(token) + " --mode " + gcmV3Quote(mode) + " --confirm");
+}
+
+static void gcmV50ChooseInstall(Window* window, const std::string& rom, const std::string& emulator,
+    const std::string& token, const std::function<void(const std::string&)>& done)
+{
+    auto run = [window, rom, emulator, token, done](const std::string& mode)
+    {
+        window->pushGui(new GuiLoading<std::string>(window,
+            mode == "copy" ? _("COPYING UPDATE TO GCM STORAGE...") : _("REGISTERING UPDATE..."),
+            [rom, emulator, token, mode](IGuiLoadingHandler*) { return gcmV50StoreInstall(rom, emulator, token, mode); },
+            [done](std::string reply)
+            { done(gcmV61CommandFailed(reply) ? gcmV35FailureMessage(reply) : std::string()); }));
+    };
+    window->pushGui(new GuiMsgBox(window,
+        _("INSTALL UPDATE") + std::string("\n\n")
+            + _("REGISTER IN PLACE: INSTANT. THE UPDATE STAYS ON ITS DRIVE; KEEP THAT DRIVE CONNECTED.") + "\n\n"
+            + _("COPY TO GCM STORAGE: COPIES IT TO THIS SYSTEM FIRST; WORKS WITHOUT THE DRIVE.") + "\n\n"
+            + _("THE ORIGINAL FILE IS NEVER CHANGED. USE APPLY TO SELECT THE UPDATE."),
+        _("REGISTER IN PLACE"), [run]() { run("inplace"); },
+        _("COPY TO GCM STORAGE"), [run]() { run("copy"); },
+        _("CANCEL"), nullptr));
+}
+
 static void gcmV72CopyToGcm(Window* window, const std::string& rom, const std::string& emulator,
     const std::string& kind, const std::string& tokens, int count,
     const std::function<bool(const std::string&)>& refreshed)
@@ -5197,12 +5229,34 @@ static void gcmV3OpenPage(
                     });
                 page->addWithLabel(
                     row.label, installLabel, false,
-                    [window, rom, emulator, row, installLabel]()
+                    [window, rom, emulator, row, installLabel, page, type, refresh, preservedTokens]()
                     {
                         if (installLabel->busy())
                         {
                             window->pushGui(new GuiMsgBox(
                                 window, _("INSTALLATION IN PROGRESS"), _("OK")));
+                            return;
+                        }
+                        if (gcmV36IsRyujinx(emulator))
+                        {
+                            gcmV50ChooseInstall(window, rom, emulator, row.token,
+                                [window, page, rom, emulator, type, refresh, preservedTokens](const std::string& failure)
+                                {
+                                    gcmV66QueueRefresh(window,
+                                        [window, page, rom, emulator, type, refresh, preservedTokens, failure]()
+                                        {
+                                            if (window->peekGui() != page)
+                                                return;
+                                            const int cursor = page->getMenu().getCursorIndex();
+                                            gcmV3OpenPage(window, rom, emulator, type, refresh, preservedTokens, cursor);
+                                            page->close();
+                                            if (refresh)
+                                                refresh();
+                                            if (!failure.empty())
+                                                window->pushGui(new GuiMsgBox(window,
+                                                    std::string(_("INSTALL FAILED")) + "\n\n" + failure, _("OK")));
+                                        }, page);
+                                });
                             return;
                         }
                         window->pushGui(new GuiMsgBox(

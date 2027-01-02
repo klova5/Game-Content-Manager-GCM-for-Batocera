@@ -35,15 +35,15 @@ def load(path, expected):
 
 def dependencies():
     copier = load(ROOT / "gcm-switch-managed-copy.py",
-        "6bc5eacd593f683831d5238305b45fdcfab7acc599550190de638fcae81e889f")
+        "172d102df5b984f01f093e578263a2deb5cea5286d9cd1135baeb88f5fa07f06")
     integrity = load(ROOT / "citron-installed-integrity.py",
-        "6979031864ef10c501016236e20b5546c68faccd10c27a67f9b8ddfe96771d2d")
+        "9bce6713108b056917daf4bd25af8f69658736a2069e0bafd1afa9cd0a82ce9d")
     planner = load(ROOT / "citron-registration-plan.py",
         "e0e22248eb3d8289158a91996b19cd45f1dd7206bc45d6b0cca76ce069fa7965")
     native = load(ROOT / "citron-installed-rows.py",
-        "84d22a08ea0b5f81b2f9fc66cfc633440fa86dd6c572f1c5d6a28e84cfa560c3")
+        "f976f50021160806a8d052c9e70849942c994eeb535c2beb50ba834b6dd91335")
     packages = load(COMPONENTS / "citron-package-verify-v03.py",
-        "637cdf9de9a6b66663ce6a706148c7d977f5f364c0310897cc63510989c2cf7d")
+        "bb55e6eb0aa1d02e73e9191ca4df3c75b0eadabd8e2f5c228578d22d4586c886")
     return copier, integrity, planner, native, packages
 
 def matching_registered(proof, source, snapshot, packages):
@@ -146,7 +146,7 @@ def install(rom, token, content_type, *, confirm=False):
     transaction = load(ROOT / "citron-content-registration.py",
         "c018c3b617a606fd98ca4e2c6202843beedc400e2b774534871e188a87a4e9b1")
     catalog = load(ROOT / "citron-content-catalog.py",
-        "f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888")
+        "40621a8c6e1b678ca02ec92a4d6f56f01438be939b9ec856b14ee6bb9a424243")
     state = ROOT / "state"
     lockpath = state / "citron-install.lock"
     if state.is_symlink() or lockpath.is_symlink():

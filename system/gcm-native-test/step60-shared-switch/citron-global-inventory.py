@@ -20,9 +20,9 @@ def load(name, expected):
 
 def query(rom, content_type):
     native = load("citron-installed-rows.py",
-        "84d22a08ea0b5f81b2f9fc66cfc633440fa86dd6c572f1c5d6a28e84cfa560c3")
+        "f976f50021160806a8d052c9e70849942c994eeb535c2beb50ba834b6dd91335")
     shared = load("gcm-switch-verified-candidates.py",
-        "7e75d1734db067d19f05b92712e3dece8c1aa913f80191a474045bc0e3faf28b")
+        "e482d7c65b9670b5a2997fd0229ad4243bca19dcebd04efc057b032bc6b7ae70")
     before = native.CONFIG.read_bytes()
     application, installed = native.records(rom, content_type)
     output = native.rows(rom, content_type)

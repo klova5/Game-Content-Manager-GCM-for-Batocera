@@ -23,7 +23,7 @@ def load(path, expected, name):
 
 def catalog_module():
     return load(ROOT / "citron-content-catalog.py",
-        "f41b1790b2c3a7ca81bee55d9726a0ac0a47c8c89b983b6dcc2a67122fbc3888",
+        "40621a8c6e1b678ca02ec92a4d6f56f01438be939b9ec856b14ee6bb9a424243",
         "global_citron_catalog")
 
 def control_display(report, packages, reader):
